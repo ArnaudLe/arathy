@@ -1,22 +1,14 @@
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { CanActivateFn, Router } from '@angular/router';
+import { map, take } from 'rxjs/operators';
 import { AuthService } from '../services/auth.service';
-import { map, take, skipWhile } from 'rxjs/operators';
 
-export const authGuard = () => {
-    const authService = inject(AuthService);
-    const router = inject(Router);
+export const authGuard: CanActivateFn = () => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
 
-    return authService.isAuthenticated().pipe(
-        skipWhile(user => user === undefined),  // Attendre que Firebase soit initialisé
-        take(1),  // Prendre une seule valeur
-        map(user => {
-            if (user) {
-                return true;
-            } else {
-                router.navigate(['/login']);
-                return false;
-            }
-        })
-    );
+  return authService.isAuthenticated().pipe(
+    take(1),
+    map(currentUser => (currentUser ? true : router.createUrlTree(['/login'])))
+  );
 };

@@ -1,13 +1,26 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/login/login.component';
-import { StockComponent } from './components/stock/stock.component';
-import { DateCalculatorComponent } from './components/date-calculator/date-calculator.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: 'stock', component: StockComponent, canActivate: [authGuard] },
-  { path: 'dates', component: DateCalculatorComponent, canActivate: [authGuard] },
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./components/login/login.component').then(m => m.LoginComponent)
+  },
+  {
+    path: 'stock',
+    loadComponent: () =>
+      import('./components/stock/stock.component').then(m => m.StockComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'dates',
+    loadComponent: () =>
+      import('./components/date-calculator/date-calculator.component').then(
+        m => m.DateCalculatorComponent
+      ),
+    canActivate: [authGuard]
+  },
   { path: '', redirectTo: '/stock', pathMatch: 'full' },
   { path: '**', redirectTo: '/stock' }
 ];

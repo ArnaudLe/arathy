@@ -23,8 +23,8 @@ Application Angular avec Firebase pour gérer votre stock domestique et suivre v
 ## 🚀 Installation et Configuration
 
 ### Prérequis
-- Node.js 18+ installé (https://nodejs.org)
-- Compte Firebase gratuit
+- Node.js 22.22+ (ou 26+) installé (https://nodejs.org)
+- Compte Firebase gratuit (Firestore + Authentication Email/Mot de passe)
 
 ### Étape 1 : Installer les dépendances
 
@@ -61,10 +61,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /stock-items/{itemId} {
-      allow read, write: if true;
+      allow read, write: if request.auth != null;
     }
     match /date-events/{eventId} {
-      allow read, write: if true;
+      allow read, write: if request.auth != null;
     }
   }
 }
@@ -72,7 +72,7 @@ service cloud.firestore {
 
 3. Cliquez sur "Publier"
 
-⚠️ **Note** : Ces règles permettent à quiconque ayant l'URL d'accéder aux données. C'est parfait pour un usage familial.
+⚠️ **Note** : Ces règles restreignent l'accès en lecture/écriture aux seuls utilisateurs authentifiés via Firebase Authentication. Pour un contrôle encore plus fin, vous pouvez restreindre par `request.auth.uid` ou par adresse email autorisée.
 
 #### 2.4 Récupérer la configuration
 
@@ -162,8 +162,8 @@ Dans Netlify :
 
 ### Accès
 - Accessible depuis PC, mobile, tablette
-- Pas besoin de compte utilisateur
-- Synchronisation automatique en temps réel
+- Connexion sécurisée par email / mot de passe (Firebase Authentication)
+- Session persistante et synchronisation automatique en temps réel
 
 ### Gestion du Stock
 1. Cliquez sur "📦 Stock"
@@ -179,16 +179,16 @@ Dans Netlify :
 
 ## 🎨 Technologies utilisées
 
-- **Angular 17** (Framework frontend)
-- **Firebase Firestore** (Base de données temps réel)
-- **TypeScript** (Langage)
+- **Angular 22** (Framework frontend, Signals & `@angular/build`)
+- **Firebase Authentication & Firestore** (Authentification et base de données temps réel)
+- **TypeScript 6** (Langage)
+- **Vitest** (Tests unitaires)
 - **Netlify** (Hébergement)
 
 ## 🔒 Sécurité et données
 
-- **Données partagées** : Accessible à quiconque a l'URL
-- **Pas d'authentification** : Pas besoin de mot de passe
-- **Gratuit à vie** : Firebase plan gratuit largement suffisant
+- **Authentification requise** : Connexion par email / mot de passe via Firebase Auth (`authGuard`)
+- **Gratuit** : Firebase plan gratuit (Spark) largement suffisant pour un usage familial
 - **Backup** : Données stockées dans Firebase (sauvegarde automatique)
 
 ## 📊 Limites Firebase (plan gratuit)
@@ -237,8 +237,14 @@ npm run build
 # Installer les dépendances
 npm install
 
+# Lancer les tests unitaires
+npm test
+
+# Vérifier les types TypeScript
+npm run typecheck
+
 # Vérifier la version Angular
-ng version
+npx ng version
 ```
 
 ## 📝 Structure du projet
@@ -248,11 +254,15 @@ arathy/
 ├── src/
 │   ├── app/
 │   │   ├── components/
+│   │   │   ├── login/           # Composant connexion Firebase Auth
 │   │   │   ├── stock/           # Composant gestion stock
 │   │   │   └── date-calculator/ # Composant calcul dates
+│   │   ├── guards/
+│   │   │   └── auth.guard.ts    # Protection des routes authentifiées
 │   │   ├── services/
+│   │   │   ├── auth.service.ts  # Service Firebase Auth
 │   │   │   ├── stock.service.ts # Service Firebase stock
-│   │   │   └── date.service.ts  # Service Firebase dates
+│   │   │   └── date.service.ts  # Service Firebase dates + calculs
 │   │   ├── models/
 │   │   │   └── models.ts        # Interfaces TypeScript
 │   │   ├── app.component.ts     # Composant principal

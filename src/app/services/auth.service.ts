@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Auth, signInWithEmailAndPassword, signOut, user } from '@angular/fire/auth';
+import { Auth, User, signInWithEmailAndPassword, signOut, user } from '@angular/fire/auth';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -7,7 +7,7 @@ import { Observable } from 'rxjs';
 })
 export class AuthService {
   private auth = inject(Auth);
-  user$ = user(this.auth);
+  readonly user$: Observable<User | null> = user(this.auth);
 
   async login(email: string, password: string): Promise<void> {
     await signInWithEmailAndPassword(this.auth, email, password);
@@ -17,7 +17,7 @@ export class AuthService {
     await signOut(this.auth);
   }
 
-  isAuthenticated(): Observable<any> {
+  isAuthenticated(): Observable<User | null> {
     return this.user$;
   }
 }
