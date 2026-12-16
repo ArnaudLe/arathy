@@ -1,7 +1,19 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, collection, collectionData, addDoc, doc, updateDoc, deleteDoc, query, orderBy } from '@angular/fire/firestore';
+import {
+  Firestore,
+  addDoc,
+  collection,
+  collectionData,
+  deleteDoc,
+  doc,
+  orderBy,
+  query,
+  updateDoc
+} from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
-import { DateEvent, DateCalculation } from '../models/models';
+import { DateCalculation, DateEvent } from '../models/models';
+
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
 @Injectable({
   providedIn: 'root'
@@ -34,72 +46,86 @@ export class DateService {
   }
 
   /**
-   * Calcule la différence entre deux dates de manière précise
+   * Parse une date ISO (YYYY-MM-DD) en heure locale à minuit pour éviter les décalages UTC.
+   */
+  parseLocalDate(dateString: string): Date {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateString);
+    if (match) {
+      return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    }
+    const parsed = new Date(dateString);
+    parsed.setHours(0, 0, 0, 0);
+    return parsed;
+  }
+
+  /**
+   * Formate une Date locale au format YYYY-MM-DD.
+   */
+  formatLocalDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  private getTodayStart(): Date {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
+  }
+
+  /**
+   * Calcule la différence entre deux dates de manière précise.
    */
   calculateDifference(startDate: string, endDate?: string): DateCalculation {
-    const start = new Date(startDate);
-    const end = endDate ? new Date(endDate) : new Date();
+    const startRaw = this.parseLocalDate(startDate);
+    const endRaw = endDate ? this.parseLocalDate(endDate) : this.getTodayStart();
+    const [start, end] = startRaw <= endRaw ? [startRaw, endRaw] : [endRaw, startRaw];
 
-    // Calculer la différence en millisecondes
-    const diffMs = Math.abs(end.getTime() - start.getTime());
-    const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    const totalDays = Math.round((end.getTime() - start.getTime()) / MS_PER_DAY);
 
-    // Calculer années, mois, jours de manière précise
     let years = end.getFullYear() - start.getFullYear();
     let months = end.getMonth() - start.getMonth();
     let days = end.getDate() - start.getDate();
 
-    // Ajuster si les jours sont négatifs
     if (days < 0) {
       months--;
-      // Prendre le nombre de jours du mois précédent
       const lastMonth = new Date(end.getFullYear(), end.getMonth(), 0);
       days += lastMonth.getDate();
     }
 
-    // Ajuster si les mois sont négatifs
     if (months < 0) {
       years--;
       months += 12;
     }
 
     return {
-      years: Math.abs(years),
-      months: Math.abs(months),
-      days: Math.abs(days),
+      years,
+      months,
+      days,
       totalDays
     };
   }
 
   /**
    * Calcule le total de deux périodes en additionnant les jours
-   * puis en recalculant années/mois/jours de manière précise
+   * puis en recalculant années/mois/jours de manière précise.
    */
   calculateTotalPeriods(
-      period1Start: string,
-      period1End: string,
-      period2Start?: string
+    period1Start: string,
+    period1End: string,
+    period2Start?: string
   ): DateCalculation {
-    // Période 1
     const calc1 = this.calculateDifference(period1Start, period1End);
 
-    // Si pas de période 2, retourner juste période 1
     if (!period2Start) {
       return calc1;
     }
 
-    // Période 2 (de period2Start à aujourd'hui)
     const calc2 = this.calculateDifference(period2Start);
-
-    // Total de jours exact
     const totalDaysCount = calc1.totalDays + calc2.totalDays;
-
-    // Calculer la date virtuelle en ajoutant tous les jours à period1Start
     const virtualDate = this.addDaysToDate(period1Start, totalDaysCount);
-
-    // Calculer la différence entre period1Start et cette date virtuelle
-    // Cela donne le calcul précis en années/mois/jours
-    const preciseDiff = this.calculateDifference(period1Start, virtualDate.toISOString().split('T')[0]);
+    const preciseDiff = this.calculateDifference(period1Start, this.formatLocalDate(virtualDate));
 
     return {
       years: preciseDiff.years,
@@ -110,44 +136,29 @@ export class DateService {
   }
 
   /**
-   * Ajoute un nombre de jours à une date (gère les années bissextiles)
+   * Ajoute un nombre de jours à une date locale (gère les années bissextiles).
    */
   private addDaysToDate(dateString: string, daysToAdd: number): Date {
-    const date = new Date(dateString);
+    const date = this.parseLocalDate(dateString);
     date.setDate(date.getDate() + daysToAdd);
     return date;
   }
 
   /**
-   * Calcule la prochaine date d'anniversaire de manière ultra-précise
+   * Calcule la prochaine date d'anniversaire de manière précise.
    */
   getNextAnniversary(event: DateEvent): { date: Date; daysUntil: number; text: string } | null {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0); // Reset time pour comparaison précise
+    const today = this.getTodayStart();
 
     if (!event.useTwoPeriods) {
-      // Mode simple : anniversaire basé sur period1Start
-      const start = new Date(event.period1Start);
+      const start = this.parseLocalDate(event.period1Start);
 
-      // Calculer l'anniversaire cette année
-      let nextAnniversary = new Date(
-          today.getFullYear(),
-          start.getMonth(),
-          start.getDate()
-      );
-
-      // Si déjà passé, prendre l'année prochaine
+      let nextAnniversary = new Date(today.getFullYear(), start.getMonth(), start.getDate());
       if (nextAnniversary <= today) {
-        nextAnniversary = new Date(
-            today.getFullYear() + 1,
-            start.getMonth(),
-            start.getDate()
-        );
+        nextAnniversary = new Date(today.getFullYear() + 1, start.getMonth(), start.getDate());
       }
 
-      const diffMs = nextAnniversary.getTime() - today.getTime();
-      const daysUntil = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-
+      const daysUntil = Math.round((nextAnniversary.getTime() - today.getTime()) / MS_PER_DAY);
       const dateText = nextAnniversary.toLocaleDateString('fr-FR', {
         day: 'numeric',
         month: 'long',
@@ -155,68 +166,40 @@ export class DateService {
       });
 
       return { date: nextAnniversary, daysUntil, text: dateText };
-
-    } else {
-      // Mode 2 périodes : calcul ultra-précis
-      if (!event.period1End || !event.period2Start) {
-        return null;
-      }
-
-      // Calculer le total actuel de jours
-      const currentCalc = this.calculateTotalPeriods(
-          event.period1Start,
-          event.period1End,
-          event.period2Start
-      );
-
-      const totalDays = currentCalc.totalDays;
-
-      // Date virtuelle = period1Start + totalDays
-      const virtualDate = this.addDaysToDate(event.period1Start, totalDays);
-
-      // Trouver le prochain anniversaire basé sur period1Start
-      const startDate = new Date(event.period1Start);
-      const virtualYear = virtualDate.getFullYear();
-
-      // Calculer l'anniversaire dans l'année virtuelle
-      let nextAnniversary = new Date(
-          virtualYear,
-          startDate.getMonth(),
-          startDate.getDate()
-      );
-
-      // Si l'anniversaire virtuel est déjà passé, prendre l'année suivante
-      if (nextAnniversary <= virtualDate) {
-        nextAnniversary = new Date(
-            virtualYear + 1,
-            startDate.getMonth(),
-            startDate.getDate()
-        );
-      }
-
-      // Calculer combien de jours entre virtualDate et nextAnniversary
-      const diffMs = nextAnniversary.getTime() - virtualDate.getTime();
-      const daysFromVirtualToAnniversary = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-      // La vraie date du prochain anniversaire = aujourd'hui + ces jours
-      const realNextAnniversary = this.addDaysToDate(
-          today.toISOString().split('T')[0],
-          daysFromVirtualToAnniversary
-      );
-
-      const daysUntil = daysFromVirtualToAnniversary;
-
-      const dateText = realNextAnniversary.toLocaleDateString('fr-FR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      });
-
-      return {
-        date: realNextAnniversary,
-        daysUntil,
-        text: dateText
-      };
     }
+
+    if (!event.period1End || !event.period2Start) {
+      return null;
+    }
+
+    const currentCalc = this.calculateTotalPeriods(
+      event.period1Start,
+      event.period1End,
+      event.period2Start
+    );
+    const virtualDate = this.addDaysToDate(event.period1Start, currentCalc.totalDays);
+    const startDate = this.parseLocalDate(event.period1Start);
+    const virtualYear = virtualDate.getFullYear();
+
+    let nextAnniversary = new Date(virtualYear, startDate.getMonth(), startDate.getDate());
+    if (nextAnniversary <= virtualDate) {
+      nextAnniversary = new Date(virtualYear + 1, startDate.getMonth(), startDate.getDate());
+    }
+
+    const daysUntil = Math.round(
+      (nextAnniversary.getTime() - virtualDate.getTime()) / MS_PER_DAY
+    );
+    const realNextAnniversary = this.addDaysToDate(this.formatLocalDate(today), daysUntil);
+    const dateText = realNextAnniversary.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+
+    return {
+      date: realNextAnniversary,
+      daysUntil,
+      text: dateText
+    };
   }
 }

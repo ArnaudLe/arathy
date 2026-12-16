@@ -1,13 +1,12 @@
-import { Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../../services/auth.service';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { FirebaseError } from 'firebase/app';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   template: `
     <div class="login-container">
       <div class="login-card">
@@ -15,13 +14,13 @@ import { CommonModule } from '@angular/common';
           <h1>👫 Arathy</h1>
           <p>Connectez-vous pour accéder à l'application</p>
         </div>
-        
+
         <form (ngSubmit)="login()">
           <div class="form-group">
             <label class="label">Email</label>
-            <input 
-              type="email" 
-              class="input" 
+            <input
+              type="email"
+              class="input"
               [(ngModel)]="email"
               name="email"
               placeholder="bonjour@gmail.com"
@@ -31,19 +30,21 @@ import { CommonModule } from '@angular/common';
 
           <div class="form-group">
             <label class="label">Mot de passe</label>
-            <input 
-              type="password" 
-              class="input" 
+            <input
+              type="password"
+              class="input"
               [(ngModel)]="password"
               name="password"
               autocomplete="current-password"
               required>
           </div>
 
-          <div class="error" *ngIf="error">{{ error }}</div>
+          @if (error()) {
+            <div class="error">{{ error() }}</div>
+          }
 
-          <button type="submit" class="btn btn-primary btn-full" [disabled]="loading">
-            {{ loading ? 'Connexion...' : '🔑 Se connecter' }}
+          <button type="submit" class="btn btn-primary btn-full" [disabled]="loading()">
+            {{ loading() ? 'Connexion...' : '🔑 Se connecter' }}
           </button>
         </form>
 
@@ -53,7 +54,8 @@ import { CommonModule } from '@angular/common';
       </div>
     </div>
   `,
-  styleUrl: 'login.component.css'
+  styleUrl: './login.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoginComponent {
   private authService = inject(AuthService);
@@ -61,30 +63,35 @@ export class LoginComponent {
 
   email = '';
   password = '';
-  loading = false;
-  error = '';
+  readonly loading = signal(false);
+  readonly error = signal('');
 
   async login(): Promise<void> {
-    this.error = '';
-    this.loading = true;
+    this.error.set('');
+    this.loading.set(true);
 
     try {
       await this.authService.login(this.email, this.password);
       this.router.navigate(['/stock']);
-    } catch (error: any) {
-      console.error('Erreur de connexion:', error);
+    } catch (err: unknown) {
+      console.error('Erreur de connexion:', err);
+      const code = err instanceof FirebaseError ? err.code : '';
 
-      if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password' || error.code === 'auth/user-not-found') {
-        this.error = '❌ Email ou mot de passe incorrect';
-      } else if (error.code === 'auth/too-many-requests') {
-        this.error = '⏸️ Trop de tentatives. Réessayez dans quelques minutes.';
-      } else if (error.code === 'auth/network-request-failed') {
-        this.error = '📡 Erreur réseau. Vérifiez votre connexion.';
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        this.error.set('❌ Email ou mot de passe incorrect');
+      } else if (code === 'auth/too-many-requests') {
+        this.error.set('⏸️ Trop de tentatives. Réessayez dans quelques minutes.');
+      } else if (code === 'auth/network-request-failed') {
+        this.error.set('📡 Erreur réseau. Vérifiez votre connexion.');
       } else {
-        this.error = '❌ Erreur de connexion. Réessayez.';
+        this.error.set('❌ Erreur de connexion. Réessayez.');
       }
     } finally {
-      this.loading = false;
+      this.loading.set(false);
     }
   }
 }

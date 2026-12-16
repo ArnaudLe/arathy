@@ -1,22 +1,34 @@
-import { Component, OnInit, inject, ViewChild, ElementRef } from '@angular/core';import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { DateCalculation, DateEvent } from '../../models/models';
 import { DateService } from '../../services/date.service';
-import { DateEvent, DateCalculation } from '../../models/models';
 
 @Component({
   selector: 'app-date-calculator',
-  standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './date-calculator.component.html',
-  styleUrls: ['./date-calculator.component.css']
+  styleUrl: './date-calculator.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DateCalculatorComponent implements OnInit {
-  @ViewChild('titleInput') titleInput!: ElementRef;
+export class DateCalculatorComponent {
   private dateService = inject(DateService);
 
-  events: DateEvent[] = [];
-  showAddForm = false;
-  editingEvent: DateEvent | null = null;
+  readonly titleInput = viewChild<ElementRef<HTMLInputElement>>('titleInput');
+
+  readonly events = toSignal(this.dateService.getEvents(), {
+    initialValue: [] as DateEvent[]
+  });
+
+  readonly showAddForm = signal(false);
+  readonly editingEvent = signal<DateEvent | null>(null);
 
   formData: Omit<DateEvent, 'id'> = {
     title: '',
@@ -26,22 +38,16 @@ export class DateCalculatorComponent implements OnInit {
     useTwoPeriods: false
   };
 
-  ngOnInit(): void {
-    this.dateService.getEvents().subscribe(events => {
-      this.events = events;
-    });
-  }
-
   openAddForm(): void {
-    this.showAddForm = true;
-    this.editingEvent = null;
+    this.showAddForm.set(true);
+    this.editingEvent.set(null);
     this.resetForm();
     this.focusTitleInput();
   }
 
   openEditForm(event: DateEvent): void {
-    this.showAddForm = true;
-    this.editingEvent = event;
+    this.showAddForm.set(true);
+    this.editingEvent.set(event);
     this.formData = {
       title: event.title,
       period1Start: event.period1Start,
@@ -53,8 +59,8 @@ export class DateCalculatorComponent implements OnInit {
   }
 
   closeForm(): void {
-    this.showAddForm = false;
-    this.editingEvent = null;
+    this.showAddForm.set(false);
+    this.editingEvent.set(null);
     this.resetForm();
   }
 
@@ -81,36 +87,35 @@ export class DateCalculatorComponent implements OnInit {
       return;
     }
 
-    if (this.formData.useTwoPeriods && (!this.formData.period1End || !this.formData.period2Start)) {
+    if (
+      this.formData.useTwoPeriods &&
+      (!this.formData.period1End || !this.formData.period2Start)
+    ) {
       alert('Veuillez remplir les dates des 2 périodes');
       return;
     }
 
     try {
-      // Créer l'objet sans propriétés undefined
-      const eventData: any = {
-        title: this.formData.title,
+      const eventData: Omit<DateEvent, 'id'> = {
+        title: this.formData.title.trim(),
         period1Start: this.formData.period1Start,
-        useTwoPeriods: this.formData.useTwoPeriods
+        useTwoPeriods: this.formData.useTwoPeriods,
+        ...(this.formData.useTwoPeriods && this.formData.period1End
+          ? { period1End: this.formData.period1End }
+          : {}),
+        ...(this.formData.useTwoPeriods && this.formData.period2Start
+          ? { period2Start: this.formData.period2Start }
+          : {})
       };
 
-      // Ajouter les dates optionnelles seulement si présentes
-      if (this.formData.useTwoPeriods) {
-        if (this.formData.period1End) {
-          eventData.period1End = this.formData.period1End;
-        }
-        if (this.formData.period2Start) {
-          eventData.period2Start = this.formData.period2Start;
-        }
-      }
-
-      if (this.editingEvent?.id) {
-        await this.dateService.updateEvent(this.editingEvent.id, eventData);
+      const current = this.editingEvent();
+      if (current?.id) {
+        await this.dateService.updateEvent(current.id, eventData);
       } else {
         await this.dateService.addEvent(eventData);
       }
       this.closeForm();
-    } catch (error) {
+    } catch (error: unknown) {
       console.error('Erreur lors de la sauvegarde:', error);
       alert('Erreur lors de la sauvegarde');
     }
@@ -122,7 +127,7 @@ export class DateCalculatorComponent implements OnInit {
     if (confirm(`Êtes-vous sûr de vouloir supprimer "${event.title}" ?`)) {
       try {
         await this.dateService.deleteEvent(event.id);
-      } catch (error) {
+      } catch (error: unknown) {
         console.error('Erreur lors de la suppression:', error);
         alert('Erreur lors de la suppression');
       }
@@ -132,12 +137,11 @@ export class DateCalculatorComponent implements OnInit {
   calculateDate(event: DateEvent): DateCalculation {
     if (event.useTwoPeriods && event.period1End) {
       return this.dateService.calculateTotalPeriods(
-          event.period1Start,
-          event.period1End,
-          event.period2Start
+        event.period1Start,
+        event.period1End,
+        event.period2Start
       );
     }
-    // Mode simple : période 1 start → aujourd'hui
     return this.dateService.calculateDifference(event.period1Start);
   }
 
@@ -154,7 +158,7 @@ export class DateCalculatorComponent implements OnInit {
   }
 
   formatDate(dateString: string): string {
-    const date = new Date(dateString);
+    const date = this.dateService.parseLocalDate(dateString);
     return date.toLocaleDateString('fr-FR', {
       day: 'numeric',
       month: 'long',
@@ -163,18 +167,18 @@ export class DateCalculatorComponent implements OnInit {
   }
 
   getTodayDate(): string {
-    return new Date().toISOString().split('T')[0];
+    return this.dateService.formatLocalDate(new Date());
   }
 
-  getNextAnniversary(event: DateEvent): { date: Date; daysUntil: number; text: string } | null {
+  getNextAnniversary(
+    event: DateEvent
+  ): { date: Date; daysUntil: number; text: string } | null {
     return this.dateService.getNextAnniversary(event);
   }
 
   private focusTitleInput(): void {
     setTimeout(() => {
-      if (this.titleInput) {
-        this.titleInput.nativeElement.focus();
-      }
+      this.titleInput()?.nativeElement.focus();
     }, 100);
   }
 }

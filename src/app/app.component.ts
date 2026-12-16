@@ -1,37 +1,36 @@
-import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { filter } from 'rxjs/operators';
 import { AuthService } from './services/auth.service';
-import { take, skipWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  styleUrl: './app.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
 
-  currentRoute: string = '';
-  user$ = this.authService.isAuthenticated();
-  loading = true;
-  menuOpen = false;
+  private user = toSignal(this.authService.isAuthenticated());
+
+  readonly loading = computed(() => this.user() === undefined);
+  readonly isAuthenticated = computed(() => Boolean(this.user()));
+  readonly currentRoute = signal('');
+  readonly menuOpen = signal(false);
 
   constructor() {
-    this.router.events.subscribe(() => {
-      this.currentRoute = this.router.url;
-    });
-
-    // Attendre que l'auth soit initialisée
-    this.authService.isAuthenticated().pipe(
-        skipWhile(user => user === undefined),
-        take(1)
-    ).subscribe(() => {
-      this.loading = false;
-    });
+    this.router.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe(event => {
+        this.currentRoute.set(event.urlAfterRedirects);
+      });
   }
 
   navigateTo(path: string): void {
@@ -40,11 +39,11 @@ export class AppComponent {
   }
 
   toggleMenu(): void {
-    this.menuOpen = !this.menuOpen;
+    this.menuOpen.update(open => !open);
   }
 
   closeMenu(): void {
-    this.menuOpen = false;
+    this.menuOpen.set(false);
   }
 
   async logout(): Promise<void> {
