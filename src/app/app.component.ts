@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { AppUpdateService } from './services/app-update.service';
 import { AuthService } from './services/auth.service';
 
 @Component({
@@ -14,6 +15,7 @@ import { AuthService } from './services/auth.service';
 export class AppComponent {
   private authService = inject(AuthService);
   private router = inject(Router);
+  readonly appUpdate = inject(AppUpdateService);
 
   private user = toSignal(this.authService.isAuthenticated());
 

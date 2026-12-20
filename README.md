@@ -160,6 +160,12 @@ Dans Netlify :
 
 ## 📱 Utilisation
 
+### Installer l'application sur son smartphone (PWA)
+- **Android (Chrome)** : ouvrez le site, puis menu ⋮ → « Installer l'application » (ou « Ajouter à l'écran d'accueil »).
+- **iPhone (Safari)** : ouvrez le site, puis bouton Partager → « Sur l'écran d'accueil ».
+
+L'application s'ouvre ensuite en plein écran, comme une app native. Après un nouveau déploiement, un bandeau « Nouvelle version disponible » propose de recharger.
+
 ### Accès
 - Accessible depuis PC, mobile, tablette
 - Connexion sécurisée par email / mot de passe (Firebase Authentication)
