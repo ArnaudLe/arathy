@@ -1,4 +1,21 @@
 <div class="sport-container">
+  @if (activeSessionLabel(); as label) {
+    <div class="card session-banner">
+      <span>{{ label }}</span>
+      <div class="session-banner-actions">
+        <button type="button" class="btn btn-success" (click)="goTo('/sport/seance')">
+          {{ activeSession()?.phase === 'recap' ? 'Voir' : 'Reprendre' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="abandonSession()">Abandonner</button>
+      </div>
+    </div>
+  } @else {
+    <div class="session-actions">
+      <button type="button" class="btn btn-primary" (click)="goTo('/sport/preparer')">🏋️ Préparer ma séance</button>
+      <button type="button" class="btn btn-secondary" (click)="goTo('/sport/seances')">📅 Mes séances</button>
+    </div>
+  }
+
   <div class="card toolbar">
     <div class="toolbar-head">
       <h2 class="section-title">💪 Sport</h2>

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import {
   ExerciseData,
   filterExercises,
@@ -16,6 +17,7 @@ import {
   MUSCLE_ZONES,
   MuscleZone
 } from '../../models/sport.models';
+import { ActiveSessionStore } from '../../services/active-session.store';
 import { SportService } from '../../services/sport.service';
 import { ExerciseCardComponent } from './exercise-card/exercise-card.component';
 import { ExerciseFormComponent } from './exercise-form/exercise-form.component';
@@ -38,6 +40,19 @@ function browserStorage(): Storage | null {
 export class SportComponent {
   private readonly sportService = inject(SportService);
   private readonly storage = browserStorage();
+  private readonly router = inject(Router);
+  private readonly sessionStore = inject(ActiveSessionStore);
+
+  /** Séance en cours (spec 002, R4) : bandeau « Reprendre / Abandonner ». */
+  readonly activeSession = this.sessionStore.session;
+  readonly activeSessionLabel = computed(() => {
+    const session = this.activeSession();
+    if (!session) return null;
+    if (session.phase === 'recap') {
+      return session.savingId ? '⏳ Séance en attente d’enregistrement' : '🏁 Récapitulatif à enregistrer';
+    }
+    return `🏋️ Séance en cours : exercice ${session.currentIndex + 1} / ${session.items.length}`;
+  });
 
   readonly types = EXERCISE_TYPES;
   readonly regions = BODY_REGIONS.map(region => ({
@@ -79,6 +94,16 @@ export class SportComponent {
     const editing = this.editing();
     return editing === 'new' ? null : editing;
   });
+
+  goTo(path: string): void {
+    this.router.navigate([path]);
+  }
+
+  abandonSession(): void {
+    if (confirm('Abandonner la séance en cours ? Les charges déjà enregistrées sont conservées.')) {
+      this.sessionStore.discard();
+    }
+  }
 
   setGroupBy(value: GroupBy): void {
     this.groupBy.set(value);

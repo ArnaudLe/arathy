@@ -1,0 +1,106 @@
+<div class="run">
+  @if (store.writeError(); as error) {
+    <div class="alert alert-warning">
+      ⚠️ {{ error }}
+      <button type="button" class="link" aria-label="Fermer le message" (click)="store.dismissError()">✕</button>
+    </div>
+  }
+
+  @if (recap(); as workout) {
+    <div class="card">
+      <h2>🎉 Séance terminée</h2>
+      <app-session-summary [session]="workout" />
+      <label class="label" for="session-note">Note sur la séance</label>
+      <textarea
+        #noteInput
+        id="session-note"
+        class="input"
+        rows="2"
+        placeholder="facultatif (ex. fatigué, mauvaise nuit)"
+        [attr.maxlength]="noteMaxLength"
+        [disabled]="saving()"
+        [value]="session()?.note ?? ''"
+        (input)="store.setNote(noteInput.value)"></textarea>
+      @if (saving()) {
+        <p class="hint">⏳ Enregistrement en attente de connexion…</p>
+        @if (store.writeError()) {
+          <div class="secondary-actions">
+            <button type="button" class="btn btn-primary" (click)="store.retry()">Réessayer</button>
+            <button type="button" class="btn btn-secondary" (click)="discard()">Ne pas enregistrer</button>
+          </div>
+        }
+      } @else {
+        <div class="actions">
+          <button type="button" class="btn btn-success wide" (click)="save()">💾 Enregistrer la séance</button>
+          <div class="secondary-actions">
+            <button type="button" class="btn btn-secondary" (click)="store.previous()">← Dernier exercice</button>
+            <button type="button" class="btn btn-secondary" (click)="discard()">Ne pas enregistrer</button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (item(); as current) {
+    <div class="card">
+      <div class="top">
+        <span class="position">{{ position() }}</span>
+        <button type="button" class="link-dark" (click)="finishEarly()">Terminer la séance</button>
+      </div>
+      <h2 class="name">{{ current.snapshot.name }}</h2>
+      <p class="type">{{ typeName() }}</p>
+
+      @if (deleted()) {
+        <div class="alert alert-warning">Cet exercice a été supprimé : tu peux seulement le passer.</div>
+      } @else {
+        <div class="reference">
+          <span class="ref-label">La dernière fois</span>
+          <span class="ref-value">{{ reference() }}</span>
+        </div>
+        @if (current.snapshot.settings) {
+          <p class="info">⚙️ {{ current.snapshot.settings }}</p>
+        }
+        @if (current.snapshot.notes) {
+          <p class="info">📝 {{ current.snapshot.notes }}</p>
+        }
+
+        @for (editing of [current]; track editing.exerciseId) {
+          <app-performance-editor
+            [draft]="editing.draft"
+            [showErrors]="issues().length > 0"
+            (draftChange)="updateDraft($event)" />
+        }
+        @for (issue of issues(); track issue) {
+          <p class="field-error">{{ issue }}</p>
+        }
+
+        @if (current.snapshot.type !== 'cardio') {
+          <div class="timer">
+            <app-rest-timer
+              [timer]="session()!.timer"
+              (started)="store.startTimer()"
+              (paused)="store.pauseTimer()"
+              (resumed)="store.resumeTimer()"
+              (extended)="store.addTimerSeconds()"
+              (stopped)="store.stopTimer()"
+              (restChanged)="store.changeRest($event)" />
+          </div>
+        }
+      }
+    </div>
+
+    <div class="nav card">
+      @if (!deleted()) {
+        <button type="button" class="btn btn-primary wide" (click)="next()">
+          {{ isLast() ? '🏁 Terminer' : 'Exercice suivant →' }}
+        </button>
+      }
+      @if (nextName(); as name) {
+        <p class="next">Ensuite : {{ name }}</p>
+      }
+      <div class="secondary-actions">
+        <button type="button" class="btn btn-secondary" [disabled]="session()?.currentIndex === 0" (click)="previous()">← Précédent</button>
+        <button type="button" class="btn btn-secondary" (click)="skip()">Passer</button>
+      </div>
+      <button type="button" class="link-dark abandon" (click)="abandon()">Abandonner la séance</button>
+    </div>
+  }
+</div>

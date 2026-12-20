@@ -19,6 +19,7 @@ import {
   groupExercises,
   isSamePerformance,
   loadGroupBy,
+  moveItem,
   moveStep,
   parseDecimal,
   removeHistoryEntry,
@@ -196,6 +197,14 @@ describe('defaultPerSide / moveStep', () => {
     expect(moveStep(steps, 2, -1)).toEqual(['a', 'c', 'b']);
     expect(moveStep(steps, 0, -1)).toEqual(['a', 'b', 'c']);
     expect(steps).toEqual(['a', 'b', 'c']);
+  });
+
+  it('déplace un élément à une position quelconque (moveItem)', () => {
+    const items = ['a', 'b', 'c', 'd'];
+    expect(moveItem(items, 0, 2)).toEqual(['b', 'c', 'a', 'd']);
+    expect(moveItem(items, 3, 0)).toEqual(['d', 'a', 'b', 'c']);
+    expect(moveItem(items, 1, 9)).toEqual(items);
+    expect(items).toEqual(['a', 'b', 'c', 'd']);
   });
 });
 
@@ -375,6 +384,12 @@ describe('conversions (D6, D8)', () => {
       expect('notes' in doc).toBe(false);
       expect(hasUndefined(doc), model.name).toBe(false);
     }
+  });
+
+  it('conserve le temps de récupération, ou l’omet s’il est absent (spec 002, D5)', () => {
+    const base = exercise(chestPressForm);
+    expect(toFirestoreExercise({ ...base, restSeconds: 90 }).restSeconds).toBe(90);
+    expect('restSeconds' in toFirestoreExercise(base)).toBe(false);
   });
 
   it('retire les champs hors type lors d’un changement de type (Libre → Cardio, Libre → Guidée)', () => {

@@ -30,7 +30,7 @@
             <button
               type="button"
               class="nav-btn"
-              [class.active]="currentRoute() === '/sport'"
+              [class.active]="sportActive()"
               (click)="navigateTo('/sport')">
               💪 Sport
             </button>
@@ -82,7 +82,7 @@
         <button
           type="button"
           class="mobile-nav-btn"
-          [class.active]="currentRoute() === '/sport'"
+          [class.active]="sportActive()"
           (click)="navigateTo('/sport')">
           💪 Sport
         </button>

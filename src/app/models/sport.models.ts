@@ -56,6 +56,8 @@ export interface Exercise {
   settings?: string;
   notes?: string;
   catalogId?: string;
+  /** Temps de récupération entre deux séries, en secondes (spec 002, R14 : 60 s si absent). */
+  restSeconds?: number;
   /** Trié du plus récent au plus ancien, au plus une entrée par jour (R8). */
   history: HistoryEntry[];
   createdAt?: string;

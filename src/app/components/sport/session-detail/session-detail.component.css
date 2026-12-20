@@ -1,0 +1,22 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.note {
+  background: var(--bg-gray);
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.delete {
+  width: 100%;
+}
+
+.empty {
+  color: white;
+  text-align: center;
+}

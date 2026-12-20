@@ -1,0 +1,108 @@
+<div class="prepare">
+  @if (step() === 'select') {
+    <div class="card">
+      <div class="head">
+        <h2>🏋️ Ma séance du jour</h2>
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Annuler</button>
+      </div>
+      <p class="hint">Coche les exercices dans l’ordre où tu veux les faire. Tu pourras ajuster l’ordre ensuite.</p>
+      <div class="filters">
+        <input
+          #searchInput
+          type="search"
+          class="input"
+          placeholder="🔍 Rechercher…"
+          aria-label="Rechercher un exercice"
+          [value]="search()"
+          (input)="search.set(searchInput.value)">
+        <select #typeSelect class="input" aria-label="Filtrer par type" (change)="setFilterType(typeSelect.value)">
+          <option value="all">Tous types</option>
+          @for (type of types; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (loadError(); as error) {
+      <div class="alert alert-warning">⚠️ {{ error }}</div>
+    }
+
+    @if (exercises() === null && !loadError()) {
+      <p class="empty">Chargement…</p>
+    } @else if (exercises()?.length === 0) {
+      <div class="card"><p>Ajoute d’abord tes exercices dans l’onglet Sport.</p></div>
+    }
+
+    @for (group of groups(); track group.key) {
+      <section class="group">
+        <h3 class="group-title">{{ group.label }}</h3>
+        <div class="pick-list">
+          @for (exercise of group.exercises; track exercise.id) {
+            @let pos = position(exercise.id);
+            <button
+              type="button"
+              class="pick"
+              [class.selected]="pos > 0"
+              [attr.aria-pressed]="pos > 0"
+              (click)="toggle(exercise)">
+              <span class="pos">{{ pos > 0 ? pos : '' }}</span>
+              <span class="pick-body">
+                <span class="pick-name">{{ exercise.name }} <small>{{ typeLabel(exercise.type) }}</small></span>
+                <span class="pick-perf">{{ summary(exercise) }}</span>
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="card">
+      <div class="head">
+        <h2>↕️ Ordre de la séance</h2>
+        <button type="button" class="btn btn-secondary" (click)="step.set('select')">← Sélection</button>
+      </div>
+      <p class="hint">Fais glisser avec ⠿ ou utilise ↑ / ↓.</p>
+      <ol class="order-list" cdkDropList [cdkDropListData]="ordered()" (cdkDropListDropped)="drop($event)">
+        @for (exercise of ordered(); track exercise.id; let i = $index, first = $first, last = $last) {
+          <li class="order-item" cdkDrag cdkDragLockAxis="y">
+            <span class="handle" cdkDragHandle aria-hidden="true">⠿</span>
+            <span class="pos">{{ i + 1 }}</span>
+            <span class="order-name">{{ exercise.name }}</span>
+            <span class="order-actions">
+              <button type="button" class="icon" [attr.aria-label]="'Monter ' + exercise.name" [disabled]="first" (click)="move(i, -1)">↑</button>
+              <button type="button" class="icon" [attr.aria-label]="'Descendre ' + exercise.name" [disabled]="last" (click)="move(i, 1)">↓</button>
+              <button type="button" class="icon" [attr.aria-label]="'Retirer ' + exercise.name" (click)="remove(i)">✕</button>
+            </span>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+
+  @if (ordered().length) {
+    <div class="footer card">
+      @if (zones().length) {
+        <div class="zones">
+          @for (region of zones(); track region.label) {
+            <p>
+              <strong>{{ region.label }} :</strong> {{ region.primary.join(', ') }}
+              @if (region.secondary.length) {
+                <span class="secondary">{{ region.primary.length ? '+ ' : '' }}{{ region.secondary.join(', ') }}</span>
+              }
+            </p>
+          }
+        </div>
+      }
+      @if (step() === 'select') {
+        <button type="button" class="btn btn-primary wide" (click)="goToOrder()">
+          Suivant : l’ordre ({{ ordered().length }})
+        </button>
+      } @else {
+        <button type="button" class="btn btn-success wide" (click)="launch()">
+          ▶ Lancer la séance ({{ ordered().length }})
+        </button>
+      }
+    </div>
+  }
+</div>

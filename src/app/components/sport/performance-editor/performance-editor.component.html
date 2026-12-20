@@ -1,0 +1,77 @@
+<div class="perf-editor">
+  @if (isCardio()) {
+    <div class="steps">
+      @for (step of draft().cardioSteps; track $index; let i = $index, first = $first, last = $last) {
+        @let stepField = perfForm.cardioSteps[i];
+        <div class="step">
+          <span class="step-num">{{ i + 1 }}</span>
+          <label class="step-input">
+            <input type="text" inputmode="numeric" class="input" [formField]="stepField.durationMin">
+            <span>min</span>
+          </label>
+          <label class="step-input">
+            <input type="text" inputmode="decimal" class="input" [formField]="stepField.speedKmh">
+            <span>km/h</span>
+          </label>
+          <label class="step-input">
+            <input type="text" inputmode="decimal" class="input" [formField]="stepField.inclinePct">
+            <span>%</span>
+          </label>
+          <div class="step-actions">
+            <button type="button" class="icon" aria-label="Monter l’étape" [disabled]="first" (click)="moveStep(i, -1)">↑</button>
+            <button type="button" class="icon" aria-label="Descendre l’étape" [disabled]="last" (click)="moveStep(i, 1)">↓</button>
+            <button type="button" class="icon" aria-label="Supprimer l’étape" (click)="removeStep(i)">✕</button>
+          </div>
+        </div>
+        @for (field of [stepField.durationMin, stepField.speedKmh, stepField.inclinePct]; track $index) {
+          @for (error of errorsOf(field); track error) {
+            <p class="field-error">{{ error }}</p>
+          }
+        }
+      }
+      @for (error of errorsOf(perfForm.cardioSteps); track error) {
+        <p class="field-error">{{ error }}</p>
+      }
+      <button type="button" class="btn btn-secondary add" (click)="addStep()">➕ Étape</button>
+    </div>
+  } @else {
+    @if (hasLoad()) {
+      <div class="row">
+        <label class="field">
+          <span class="label">Charge{{ draft().perSide ? ' / côté' : '' }} (kg)</span>
+          <input type="text" class="input" [attr.inputmode]="loadInputMode()" [formField]="perfForm.loadMin">
+        </label>
+        <label class="field">
+          <span class="label">Max (kg)</span>
+          <input type="text" class="input" [attr.inputmode]="loadInputMode()" placeholder="facultatif" [formField]="perfForm.loadMax">
+        </label>
+      </div>
+      @for (error of [...errorsOf(perfForm.loadMin), ...errorsOf(perfForm.loadMax)]; track error) {
+        <p class="field-error">{{ error }}</p>
+      }
+    }
+    <div class="row">
+      <label class="field">
+        <span class="label">Séries</span>
+        <input type="text" inputmode="numeric" class="input" [formField]="perfForm.sets">
+      </label>
+      <label class="field">
+        <span class="label">Répétitions</span>
+        <input type="text" inputmode="numeric" class="input" [formField]="perfForm.reps">
+      </label>
+    </div>
+    @for (error of [...errorsOf(perfForm.sets), ...errorsOf(perfForm.reps)]; track error) {
+      <p class="field-error">{{ error }}</p>
+    }
+    @if (draft().perSide || barWeight()) {
+      <p class="readonly">
+        @if (draft().perSide) { <span>× 2 (charge par côté)</span> }
+        @if (barWeight(); as bar) { <span>🏋️ barre {{ bar }}</span> }
+      </p>
+    }
+  }
+
+  @if (preview(); as summary) {
+    <p class="preview">= {{ summary }}</p>
+  }
+</div>

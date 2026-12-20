@@ -1,0 +1,41 @@
+<div class="summary">
+  <p class="date">{{ date() }} · {{ startTime() }}</p>
+  <div class="stats">
+    <div class="stat"><strong>{{ duration() }}</strong><span>durée</span></div>
+    <div class="stat"><strong>{{ doneCount() }} / {{ session().items.length }}</strong><span>exercices faits</span></div>
+  </div>
+
+  <ol class="items">
+    @for (item of items(); track item.key) {
+      <li class="item" [class.muted]="item.status !== 'done'">
+        <div class="item-head">
+          <span class="name">{{ item.name }}</span>
+          <span class="status" [class]="'status status-' + item.status">{{ item.statusLabel }}</span>
+        </div>
+        @if (item.after) {
+          <p class="perf">
+            {{ item.before }} → <strong>{{ item.after }}</strong>
+            <span class="trend" [class]="'trend trend-' + item.trend">{{ item.symbol }}</span>
+          </p>
+        } @else {
+          <p class="perf">{{ item.before }}</p>
+        }
+      </li>
+    }
+  </ol>
+
+  @if (zones().length) {
+    <div class="zones">
+      <h4>Zones travaillées</h4>
+      @for (region of zones(); track region.label) {
+        <p>
+          <span class="region">{{ region.label }} :</span>
+          {{ region.primary.join(', ') }}
+          @if (region.secondary.length) {
+            <span class="secondary">{{ region.primary.length ? '+ ' : '' }}{{ region.secondary.join(', ') }}</span>
+          }
+        </p>
+      }
+    </div>
+  }
+</div>

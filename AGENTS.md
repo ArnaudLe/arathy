@@ -7,7 +7,8 @@ Instructions et référence technique pour les agents IA travaillant sur ce dép
 **Arathy** est une application web familiale (SPA en français) permettant de :
 1. **Gérer un stock domestique** (`StockComponent`) : ajout, édition, suppression, ajustement rapide des quantités (`+/-`), recherche, filtrage par catégorie, alertes de stock faible et statistiques en temps réel.
 2. **Suivre des événements et durées** (`DateCalculatorComponent`) : calcul précis du temps écoulé (années, mois, jours, total en jours) sur 1 période (`date → aujourd'hui`) ou 2 périodes cumulées (`période 1` + `période 2 → aujourd'hui`), avec calcul du prochain anniversaire ou de la prochaine année pleine.
-3. **Synchroniser les données en temps réel** via **Cloud Firestore** et sécuriser l'accès par **Firebase Authentication** (email / mot de passe).
+3. **Suivre ses exercices de salle** (onglet Sport) : catalogue personnel d'exercices avec historique, **séance du jour** guidée (choix et ordre des exercices, chronomètre de récupération, récapitulatif) et journal des séances.
+4. **Synchroniser les données en temps réel** via **Cloud Firestore** et sécuriser l'accès par **Firebase Authentication** (email / mot de passe).
 
 ## 2. Stack technique
 
@@ -16,6 +17,7 @@ Instructions et référence technique pour les agents IA travaillant sur ce dép
 - **Backend / BaaS** : Firebase `13.5.x` & `@angular/fire` `22.0.x` (Firestore + Auth)
 - **Réactivité** : Angular Signals (`signal`, `computed`, `toSignal`, `viewChild`) + RxJS `7.8.x`
 - **Tests unitaires** : Vitest `4.x` + `jsdom` via `@angular/build:unit-test`
+- **Glisser-déposer** : `@angular/cdk/drag-drop` (tactile), utilisé uniquement dans un composant lazy (préparation de séance)
 - **PWA** : `@angular/service-worker` (installable sur mobile, cache hors ligne, actif uniquement en build de production)
 - **Hébergement** : Netlify (`netlify.toml`, publication de `dist/arathy/browser`, déploiement automatique sur push `master`)
 - **Runtime recommandé** : Node.js `26.x` (aligné avec `NODE_VERSION` de `netlify.toml`, minimum `>= 22.22.3`)
@@ -46,14 +48,17 @@ arathy/
     │   └── environment.ts               # Configuration Firebase
     └── app/
         ├── app.component.{ts,html,css}  # Shell principal (loading auth, header desktop/mobile burger, router-outlet)
-        ├── app.routes.ts                # Routes lazy-loadées (/login, /stock, /dates, /sport)
+        ├── app.routes.ts                # Routes lazy-loadées (/login, /stock, /dates, /sport, /sport/preparer, /sport/seance, /sport/seances[/:id])
         ├── guards/
-        │   └── auth.guard.ts            # CanActivateFn vérifiant l'état Firebase Auth
+        │   ├── auth.guard.ts            # CanActivateFn vérifiant l'état Firebase Auth
+        │   └── active-session.guard.ts  # Accès à /sport/seance (séance en cours) et /sport/preparer (aucune)
         ├── models/
         │   ├── models.ts                # Interfaces StockItem, DateEvent, DateCalculation
-        │   └── sport.models.ts          # Types, constantes (types, zones musculaires) de l'onglet Sport
+        │   ├── sport.models.ts          # Types, constantes (types, zones musculaires) de l'onglet Sport
+        │   └── session.models.ts        # Séance en cours (ActiveSession), chronomètre, séance enregistrée (WorkoutSession)
         ├── domain/                      # Logique métier pure et testée (sans Angular ni Firebase)
         │   ├── sport-logic.ts           # Validation, calculs, historique, regroupement, conversions Firestore
+        │   ├── session-logic.ts         # Séance du jour : ordre, zones, chronomètre, déroulé, récapitulatif, persistance
         │   └── exercise-catalog.ts      # Catalogue d'exercices types (ids stables)
         ├── services/
         │   ├── app-update.service.ts    # Mises à jour PWA (SwUpdate) : bandeau « Nouvelle version disponible »
@@ -61,12 +66,16 @@ arathy/
         │   ├── stock.service.ts         # CRUD Firestore sur la collection 'stock-items'
         │   ├── date.service.ts          # CRUD Firestore sur 'date-events' + calculs de dates locales
         │   ├── sport.service.ts         # CRUD Firestore sur 'users/{uid}/exercises' (réactif à l'utilisateur)
+        │   ├── session.service.ts       # Journal Firestore 'users/{uid}/sessions'
+        │   ├── active-session.store.ts  # Séance en cours (Signals + localStorage), écritures non bloquantes rejouées
         │   └── date.service.spec.ts     # Tests unitaires de DateService
         └── components/
             ├── login/                   # Formulaire de connexion Firebase Auth
             ├── stock/                   # Gestion du stock domestique
             ├── date-calculator/         # Calculateur de dates et anniversaires
-            └── sport/                   # Onglet Sport : page, exercise-card/, exercise-form/ (Signal Forms)
+            └── sport/                   # Onglet Sport : page, exercise-card/, exercise-form/ (Signal Forms),
+                                         # session-prepare/, session-run/, performance-editor/, rest-timer/,
+                                         # session-summary/, session-history/, session-detail/
 ```
 
 ## 4. Commandes utiles
@@ -97,6 +106,11 @@ Toujours exécuter `npm test`, `npm run typecheck` et `npm run build` après tou
   - Historique **embarqué** (`history`, plus récent en premier, au plus une entrée par jour, 1 000 au maximum) : une entrée est créée quand `performance` change.
   - Toujours écrire via `toFirestoreExercise()` (retire `id`, les `undefined` et les champs hors type) : la règle Firestore `hasOnly` refuse tout champ inconnu.
   - Charges : kg entiers sur machine guidée, sauf « par côté » ; décimales (2 max) sinon.
+  - `restSeconds?` (15–600, 60 si absent) : temps de récupération, réglé pendant les séances. Le formulaire d'édition ne l'affiche pas : `updateExercise()` doit le **conserver**.
+- **`users/{uid}/sessions`** (`WorkoutSession`, `src/app/models/session.models.ts`) : journal des séances (spec `specs/002-seance-du-jour/`).
+  - Instantané figé (noms, performances `before` / `after`, statuts `done` | `skipped` | `not-done`), indépendant des exercices ; zones et progressions recalculées à l'affichage.
+  - Création, lecture et suppression seulement ; les règles n'autorisent qu'une réécriture **identique** (rejeu idempotent, id généré côté client, `createdAt` = fin de séance).
+- **Séance en cours** : jamais dans Firestore, mais dans `localStorage` (`arathy.sport.activeSession`, avec l'uid du propriétaire) via `ActiveSessionStore`. Les écritures Firestore pendant la séance ne sont **pas attendues** (réseau faible à la salle) et sont rejouées tant qu'elles ne sont pas confirmées.
 - **Règles Firestore** : `firestore.rules` est la source de vérité. Toute nouvelle collection doit y être ajoutée explicitement (tout le reste est refusé), puis publiée manuellement dans la console.
 - **Authentification** : `/stock`, `/dates` et `/sport` sont protégés par `authGuard`. La session Firebase Auth reste persistante côté navigateur.
 
