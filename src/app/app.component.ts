@@ -21,6 +21,7 @@ export class AppComponent {
   readonly isAuthenticated = computed(() => Boolean(this.user()));
   readonly currentRoute = signal('');
   readonly menuOpen = signal(false);
+  readonly appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev';
 
   constructor() {
     this.router.events

@@ -130,13 +130,13 @@ Ouvrez http://localhost:4200 dans votre navigateur.
 npm run build
 ```
 
-Un dossier `dist/arathy` sera créé.
+Un dossier `dist/arathy/browser` sera créé (c'est lui qu'il faut publier). Le numéro de version affiché en bas de page (`AAAAMMJJ-sha`) est calculé automatiquement par `scripts/build.mjs`.
 
 #### 4.2 Déployer
 
 **Méthode simple (Drag & Drop) :**
 1. Allez sur https://app.netlify.com/drop
-2. Glissez le dossier `dist/arathy` sur la page
+2. Glissez le dossier `dist/arathy/browser` sur la page
 3. Attendez 30 secondes
 4. Votre site est en ligne ! 🎉
 
@@ -147,7 +147,7 @@ Un dossier `dist/arathy` sera créé.
 4. "Add new site" > "Import from GitHub"
 5. Sélectionnez votre repo
 6. Build command : `npm run build`
-7. Publish directory : `dist/arathy`
+7. Publish directory : `dist/arathy/browser` (déjà défini dans `netlify.toml`)
 8. Déployez !
 
 #### 4.3 Personnaliser l'URL
@@ -214,7 +214,7 @@ Pour votre usage : vous ne dépasserez JAMAIS ces limites !
 ➡️ Relancez `npm install`
 
 ### Le site ne charge pas après déploiement
-➡️ Vérifiez que vous avez bien glissé le dossier `dist/arathy` (pas juste `dist`)
+➡️ Vérifiez que vous avez bien publié le dossier `dist/arathy/browser` (pas `dist` ni `dist/arathy`)
 
 ## 🚀 Améliorations futures possibles
 
