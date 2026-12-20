@@ -1,0 +1,186 @@
+.form-card {
+  border-top: 4px solid var(--primary-color);
+}
+
+.form-title {
+  margin-bottom: 1rem;
+  color: var(--text-dark);
+}
+
+.field {
+  margin-bottom: 1rem;
+  border: none;
+  min-width: 0;
+}
+
+.row {
+  gap: 1rem;
+}
+
+.hint {
+  font-weight: 400;
+  color: var(--text-light);
+  font-size: 0.85rem;
+}
+
+.field-error {
+  color: var(--danger-color);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.name-field {
+  position: relative;
+}
+
+.suggestions {
+  list-style: none;
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.suggestion {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem;
+  border: none;
+  background: none;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  background: var(--bg-gray);
+}
+
+.zone-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.chip input {
+  display: none;
+}
+
+.chip-on {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  color: white;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.sets-reps {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 14rem;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.step-num {
+  font-weight: 600;
+  color: var(--primary-color);
+  width: 1rem;
+}
+
+.step-input {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  color: var(--text-light);
+}
+
+.step-input .input {
+  padding: 0.6rem 0.4rem;
+}
+
+.step-actions {
+  display: flex;
+}
+
+.icon-btn {
+  border: none;
+  background: none;
+  font-size: 1rem;
+  padding: 0.4rem;
+  cursor: pointer;
+}
+
+.icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.step-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-small {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+.summary {
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .step {
+    flex-wrap: wrap;
+  }
+
+  .step-input {
+    flex: 1 1 28%;
+  }
+
+  .step-actions {
+    margin-left: auto;
+  }
+}

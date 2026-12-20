@@ -20,6 +20,15 @@ Application Angular avec Firebase pour gérer votre stock domestique et suivre v
 - Date du prochain anniversaire
 - **Synchronisation en temps réel entre appareils**
 
+### 💪 Sport
+- Lister ses exercices de salle : machines guidées, poids libres, poids du corps, cardio
+- Charge actuelle (valeur ou fourchette), charge par côté avec total, poids de la barre, séries × répétitions, réglages de la machine
+- Séances de cardio en étapes (durée, vitesse, inclinaison) avec durée totale et distance estimée
+- Regroupement par zone musculaire ou par type, filtres et recherche
+- Catalogue d'exercices types pour pré-remplir la saisie
+- Historique daté de la progression
+- **Données personnelles** : chaque compte ne voit que ses propres exercices
+
 ## 🚀 Installation et Configuration
 
 ### Prérequis
@@ -53,26 +62,18 @@ npm install
 
 #### 2.3 Sécuriser les données
 
+Les règles de sécurité Firestore sont versionnées dans le fichier [`firestore.rules`](firestore.rules) à la racine du projet. Elles ne sont **pas** déployées automatiquement :
+
 1. Allez dans l'onglet "Règles" de Firestore
-2. Remplacez le contenu par :
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /stock-items/{itemId} {
-      allow read, write: if request.auth != null;
-    }
-    match /date-events/{eventId} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-```
-
+2. Remplacez le contenu par celui de `firestore.rules`
 3. Cliquez sur "Publier"
 
-⚠️ **Note** : Ces règles restreignent l'accès en lecture/écriture aux seuls utilisateurs authentifiés via Firebase Authentication. Pour un contrôle encore plus fin, vous pouvez restreindre par `request.auth.uid` ou par adresse email autorisée.
+Ces règles :
+- réservent le stock (`stock-items`) et les dates (`date-events`) aux utilisateurs connectés (données partagées par la famille) ;
+- rendent les exercices de l'onglet Sport (`users/{uid}/exercises`) **personnels** : chaque compte ne peut lire et modifier que les siens, avec une validation minimale du contenu ;
+- refusent tout autre accès.
+
+⚠️ À chaque modification de `firestore.rules`, pensez à republier les règles dans la console.
 
 #### 2.4 Récupérer la configuration
 
@@ -183,6 +184,12 @@ L'application s'ouvre ensuite en plein écran, comme une app native. Après un n
 3. Activez "2 périodes" si vous voulez calculer entre 2 dates
 4. Sinon, le calcul se fait jusqu'à aujourd'hui automatiquement
 
+### Sport
+1. Cliquez sur "💪 Sport"
+2. Ajoutez un exercice avec ➕ : tapez son nom et choisissez un exercice type proposé pour pré-remplir le type et les zones travaillées
+3. Mettez à jour la charge quand vous progressez : l'ancienne valeur est conservée dans « 📈 Historique » (une entrée par jour)
+4. Basculez entre « Par zone » et « Par type » pour varier machines guidées et poids libres
+
 ## 🎨 Technologies utilisées
 
 - **Angular 22** (Framework frontend, Signals & `@angular/build`)
@@ -208,8 +215,8 @@ Pour votre usage : vous ne dépasserez JAMAIS ces limites !
 
 ## 🆘 Dépannage
 
-### Erreur "Permission denied"
-➡️ Vérifiez les règles Firestore (Étape 2.3)
+### Erreur "Permission denied" (ou « Accès refusé » dans l'onglet Sport)
+➡️ Vérifiez que le contenu de `firestore.rules` est bien publié dans la console Firestore (Étape 2.3)
 
 ### Pas de synchronisation
 ➡️ Vérifiez que vous avez bien copié toute la config Firebase
@@ -262,15 +269,19 @@ arathy/
 │   │   ├── components/
 │   │   │   ├── login/           # Composant connexion Firebase Auth
 │   │   │   ├── stock/           # Composant gestion stock
-│   │   │   └── date-calculator/ # Composant calcul dates
+│   │   │   ├── date-calculator/ # Composant calcul dates
+│   │   │   └── sport/           # Onglet Sport (page, carte d'exercice, formulaire)
+│   │   ├── domain/              # Logique métier pure (Sport) et catalogue d'exercices
 │   │   ├── guards/
 │   │   │   └── auth.guard.ts    # Protection des routes authentifiées
 │   │   ├── services/
 │   │   │   ├── auth.service.ts  # Service Firebase Auth
 │   │   │   ├── stock.service.ts # Service Firebase stock
-│   │   │   └── date.service.ts  # Service Firebase dates + calculs
+│   │   │   ├── date.service.ts  # Service Firebase dates + calculs
+│   │   │   └── sport.service.ts # Service Firebase exercices (par utilisateur)
 │   │   ├── models/
-│   │   │   └── models.ts        # Interfaces TypeScript
+│   │   │   ├── models.ts        # Interfaces TypeScript
+│   │   │   └── sport.models.ts  # Types et constantes de l'onglet Sport
 │   │   ├── app.component.ts     # Composant principal
 │   │   └── app.routes.ts        # Routes de l'app
 │   ├── environments/
@@ -280,6 +291,9 @@ arathy/
 ├── angular.json                 # Config Angular
 ├── package.json                 # Dépendances
 ├── netlify.toml                 # Config Netlify
+├── firestore.rules              # Règles de sécurité Firestore (à publier dans la console)
+├── specs/                       # Specs, plans et tâches des features
+├── CHANGELOG.md                 # Historique des modifications
 └── README.md                    # Ce fichier
 ```
 

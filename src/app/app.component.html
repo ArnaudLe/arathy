@@ -27,6 +27,13 @@
               (click)="navigateTo('/dates')">
               📅 Dates
             </button>
+            <button
+              type="button"
+              class="nav-btn"
+              [class.active]="currentRoute() === '/sport'"
+              (click)="navigateTo('/sport')">
+              💪 Sport
+            </button>
           </nav>
           <div class="header-actions">
             <button type="button" class="btn btn-secondary btn-logout" (click)="logout()">
@@ -71,6 +78,13 @@
           [class.active]="currentRoute() === '/dates'"
           (click)="navigateTo('/dates')">
           📅 Dates
+        </button>
+        <button
+          type="button"
+          class="mobile-nav-btn"
+          [class.active]="currentRoute() === '/sport'"
+          (click)="navigateTo('/sport')">
+          💪 Sport
         </button>
         <button type="button" class="mobile-nav-btn logout" (click)="logout()">
           🚪 Déconnexion

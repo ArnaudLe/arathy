@@ -1,0 +1,81 @@
+@let ex = exercise();
+<article class="card exercise-card">
+  <header class="card-head">
+    <h4 class="name">{{ ex.name }}</h4>
+    @if (badge(); as label) {
+      <span class="badge badge-primary">{{ label }}</span>
+    }
+  </header>
+
+  @if (ex.type === 'cardio') {
+    <ol class="steps">
+      @for (step of cardioSteps(); track $index) {
+        <li>{{ step }}</li>
+      }
+    </ol>
+    @if (cardioTotals(); as totals) {
+      <p class="load">{{ totals }}</p>
+    }
+  } @else {
+    @if (load(); as parts) {
+      <p class="load">
+        {{ parts.main }}
+        @if (parts.bar) {
+          <span class="bar-badge">🏋️ + {{ parts.bar }}</span>
+        }
+      </p>
+      @if (parts.total) {
+        <p class="total">{{ parts.total }}</p>
+      }
+    } @else {
+      <p class="load">Poids du corps</p>
+    }
+    @if (setsReps(); as sr) {
+      <p class="detail">🔁 {{ sr }}</p>
+    }
+    @if (ex.settings) {
+      <p class="detail">⚙️ {{ ex.settings }}</p>
+    }
+  }
+
+  @if (secondaryZones().length > 0) {
+    <p class="zones">
+      @for (zone of secondaryZones(); track zone) {
+        <span class="zone">{{ zone }}</span>
+      }
+    </p>
+  }
+
+  @if (ex.notes) {
+    <button type="button" class="link" (click)="toggleNotes()">📝 {{ showNotes() ? 'Masquer les notes' : 'Notes' }}</button>
+    @if (showNotes()) {
+      <p class="notes">{{ ex.notes }}</p>
+    }
+  }
+
+  <footer class="actions">
+    <button type="button" class="action" (click)="toggleHistory()" [attr.aria-expanded]="showHistory()">
+      📈 Historique ({{ ex.history.length }})
+    </button>
+    <button type="button" class="action" (click)="edit.emit(ex)">✏️ Modifier</button>
+    <button type="button" class="action danger" aria-label="Supprimer l’exercice" (click)="confirmRemove()">🗑️</button>
+  </footer>
+
+  @if (showHistory()) {
+    <ul class="history">
+      @for (entry of history(); track entry.date) {
+        <li>
+          <span class="history-date">{{ entry.label }}</span>
+          <span class="history-perf">{{ entry.performance }}</span>
+          <button
+            type="button"
+            class="action danger"
+            aria-label="Supprimer cette entrée"
+            (click)="confirmRemoveHistory(entry.date, entry.label)">✕</button>
+        </li>
+      } @empty {
+        <li class="history-empty">Aucun historique.</li>
+      }
+    </ul>
+  }
+</article>
