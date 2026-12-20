@@ -62,18 +62,14 @@
         <h2>↕️ Ordre de la séance</h2>
         <button type="button" class="btn btn-secondary" (click)="step.set('select')">← Sélection</button>
       </div>
-      <p class="hint">Fais glisser avec ⠿ ou utilise ↑ / ↓.</p>
+      <p class="hint">Maintiens une ligne puis fais-la glisser pour changer l’ordre.</p>
       <ol class="order-list" cdkDropList [cdkDropListData]="ordered()" (cdkDropListDropped)="drop($event)">
-        @for (exercise of ordered(); track exercise.id; let i = $index, first = $first, last = $last) {
-          <li class="order-item" cdkDrag cdkDragLockAxis="y">
-            <span class="handle" cdkDragHandle aria-hidden="true">⠿</span>
+        @for (exercise of ordered(); track exercise.id; let i = $index) {
+          <li class="order-item" cdkDrag cdkDragLockAxis="y" [cdkDragStartDelay]="dragDelay">
+            <span class="handle" aria-hidden="true">⠿</span>
             <span class="pos">{{ i + 1 }}</span>
             <span class="order-name">{{ exercise.name }}</span>
-            <span class="order-actions">
-              <button type="button" class="icon" [attr.aria-label]="'Monter ' + exercise.name" [disabled]="first" (click)="move(i, -1)">↑</button>
-              <button type="button" class="icon" [attr.aria-label]="'Descendre ' + exercise.name" [disabled]="last" (click)="move(i, 1)">↓</button>
-              <button type="button" class="icon" [attr.aria-label]="'Retirer ' + exercise.name" (click)="remove(i)">✕</button>
-            </span>
+            <button type="button" class="icon" [attr.aria-label]="'Retirer ' + exercise.name" (click)="remove(i)">✕</button>
           </li>
         }
       </ol>

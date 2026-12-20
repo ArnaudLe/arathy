@@ -11,7 +11,7 @@ Toutes les modifications notables d'Arathy sont consignées dans ce fichier.
 
 ### Ajouté
 - **Séance du jour** ([spec 002](specs/002-seance-du-jour/spec.md)), depuis l'onglet Sport :
-  - **Préparer ma séance** : sélection des exercices dans l'ordre souhaité, avec les **zones musculaires travaillées** affichées en direct, puis réglage de l'ordre par **glisser-déposer** ou ↑ / ↓.
+  - **Préparer ma séance** : sélection des exercices dans l'ordre souhaité, avec les **zones musculaires travaillées** affichées en direct, puis réglage de l'ordre par **glisser-déposer** (toute la ligne se déplace).
   - **Déroulé guidé**, un exercice par écran : performance de la dernière fois, réglages, notes, exercice suivant ; charge, séries, répétitions ou étapes cardio modifiables sur place. Boutons « Précédent », « Passer » et « Terminer la séance ».
   - La performance modifiée est **enregistrée à l'exercice suivant**, avec une entrée dans l'historique ; rien n'est écrit si elle est inchangée.
   - **Chronomètre de récupération** : 1 min par défaut, réglable par pas de 15 s et **mémorisé pour chaque exercice** ; pause, +15 s ; **vibrations** à la fin (Android ; sur iPhone, alerte visuelle seulement), sans son.
