@@ -16,6 +16,7 @@ Instructions et référence technique pour les agents IA travaillant sur ce dép
 - **Backend / BaaS** : Firebase `13.5.x` & `@angular/fire` `22.0.x` (Firestore + Auth)
 - **Réactivité** : Angular Signals (`signal`, `computed`, `toSignal`, `viewChild`) + RxJS `7.8.x`
 - **Tests unitaires** : Vitest `4.x` + `jsdom` via `@angular/build:unit-test`
+- **PWA** : `@angular/service-worker` (installable sur mobile, cache hors ligne, actif uniquement en build de production)
 - **Hébergement** : Netlify (`netlify.toml`, publication de `dist/arathy/browser`, déploiement automatique sur push `master`)
 - **Runtime recommandé** : Node.js `26.x` (aligné avec `NODE_VERSION` de `netlify.toml`, minimum `>= 22.22.3`)
 
@@ -26,9 +27,11 @@ arathy/
 ├── .agents/
 │   └── agents/                          # Définitions des sous-agents du projet (tech-lead, senior-architect)
 ├── angular.json                         # Builders @angular/build (application, dev-server, unit-test)
+├── ngsw-config.json                     # Configuration du service worker Angular (PWA)
 ├── netlify.toml                         # Build command + fallback SPA /* -> /index.html (200)
 ├── scripts/
 │   └── build.mjs                        # Wrapper de `ng build` : injecte la version AAAAMMJJ-sha (__APP_VERSION__)
+├── public/                              # Fichiers statiques copiés tels quels : manifest.webmanifest, icônes PWA, favicon
 ├── package.json                         # Dépendances et scripts npm
 ├── tsconfig.json / tsconfig.app.json    # Config TypeScript stricte
 └── src/
@@ -46,6 +49,7 @@ arathy/
         ├── models/
         │   └── models.ts                # Interfaces StockItem, DateEvent, DateCalculation
         ├── services/
+        │   ├── app-update.service.ts    # Mises à jour PWA (SwUpdate) : bandeau « Nouvelle version disponible »
         │   ├── auth.service.ts          # Connexion / déconnexion / observable User | null
         │   ├── stock.service.ts         # CRUD Firestore sur la collection 'stock-items'
         │   ├── date.service.ts          # CRUD Firestore sur 'date-events' + calculs de dates locales

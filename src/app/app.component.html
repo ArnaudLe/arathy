@@ -87,4 +87,14 @@
       <span>v{{ appVersion }}</span>
     </footer>
   }
+
+  @if (appUpdate.updateAvailable()) {
+    <div class="update-banner" role="status" aria-live="polite">
+      <span>✨ Nouvelle version disponible</span>
+      <div class="update-actions">
+        <button type="button" class="btn btn-primary update-btn" (click)="appUpdate.reload()">Mettre à jour</button>
+        <button type="button" class="update-dismiss" aria-label="Plus tard" (click)="appUpdate.dismiss()">✕</button>
+      </div>
+    </div>
+  }
 </div>
