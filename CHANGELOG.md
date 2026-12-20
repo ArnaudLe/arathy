@@ -9,7 +9,8 @@ Toutes les modifications notables d'Arathy sont consignées dans ce fichier.
 
 ## [Non publié]
 
-_Rien pour l'instant._
+### Modifié
+- Sport : badges de type colorés (Guidée en bleu, Libre en orange, Poids du corps en vert, Cardio en rose) pour repérer d'un coup d'œil les alternatives.
 
 ## [20261220] - 2026-12-20
 
