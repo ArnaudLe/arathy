@@ -1,6 +1,9 @@
 [build]
-  publish = "dist/arathy"
-  command = "npm install && npm run build"
+  publish = "dist/arathy/browser"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "26"
 
 [[redirects]]
   from = "/*"

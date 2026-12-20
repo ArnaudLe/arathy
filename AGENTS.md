@@ -16,8 +16,8 @@ Instructions et référence technique pour les agents IA travaillant sur ce dép
 - **Backend / BaaS** : Firebase `13.5.x` & `@angular/fire` `22.0.x` (Firestore + Auth)
 - **Réactivité** : Angular Signals (`signal`, `computed`, `toSignal`, `viewChild`) + RxJS `7.8.x`
 - **Tests unitaires** : Vitest `4.x` + `jsdom` via `@angular/build:unit-test`
-- **Hébergement** : Netlify (`netlify.toml`, publication de `dist/arathy`)
-- **Runtime recommandé** : Node.js `>= 22.22` / `26.x`
+- **Hébergement** : Netlify (`netlify.toml`, publication de `dist/arathy/browser`, déploiement automatique sur push `master`)
+- **Runtime recommandé** : Node.js `26.x` (aligné avec `NODE_VERSION` de `netlify.toml`, minimum `>= 22.22.3`)
 
 ## 3. Structure du dépôt
 
@@ -27,11 +27,14 @@ arathy/
 │   └── agents/                          # Définitions des sous-agents du projet (tech-lead, senior-architect)
 ├── angular.json                         # Builders @angular/build (application, dev-server, unit-test)
 ├── netlify.toml                         # Build command + fallback SPA /* -> /index.html (200)
+├── scripts/
+│   └── build.mjs                        # Wrapper de `ng build` : injecte la version AAAAMMJJ-sha (__APP_VERSION__)
 ├── package.json                         # Dépendances et scripts npm
 ├── tsconfig.json / tsconfig.app.json    # Config TypeScript stricte
 └── src/
     ├── main.ts                          # Bootstrap standalone + providers Router & Firebase
     ├── index.html                       # Document HTML racine (lang="fr")
+    ├── typings.d.ts                     # Déclaration globale de __APP_VERSION__
     ├── styles.css                       # Styles globaux, variables CSS (:root), utilitaires (.card, .btn, .input, .grid)
     ├── environments/
     │   └── environment.ts               # Configuration Firebase
@@ -61,7 +64,7 @@ npm start             # Serveur de développement (http://localhost:4200)
 npm test              # Lancer les tests unitaires Vitest (mode run, sans watch)
 npm run test:watch    # Lancer les tests unitaires en mode watch
 npm run typecheck     # Vérification TypeScript stricte (tsc --noEmit -p tsconfig.app.json)
-npm run build         # Build de production dans dist/arathy
+npm run build         # Build de production dans dist/arathy/browser (via scripts/build.mjs, injecte __APP_VERSION__)
 ```
 
 Toujours exécuter `npm test`, `npm run typecheck` et `npm run build` après toute modification de code pour valider les changements.
