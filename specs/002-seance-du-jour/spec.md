@@ -82,7 +82,7 @@ Accueil Sport ──« Mes séances »──▶ Journal ──▶ Détail d'une 
 
 - **R1 — Sélection** : l'utilisateur coche au moins 1 exercice parmi les siens. La recherche et les filtres (type, zone) de la spec 001 restent disponibles pour trouver les exercices. Le nombre d'exercices sélectionnés est affiché.
 - **R2 — Zones travaillées** : la sélection affiche en direct les zones **principales** et **secondaires** couvertes, regroupées par région (Haut du corps / Tronc / Bas du corps).
-- **R3 — Ordre** : l'ordre initial est l'**ordre dans lequel les exercices ont été cochés** (chaque case affiche son numéro : 1, 2, 3…). Un écran « Ordre de la séance » permet ensuite de le modifier par **glisser-déposer** et par boutons **↑ / ↓** (plus fiables d'une main sur smartphone), et de retirer un exercice. Cf. §10.
+- **R3 — Ordre** : l'ordre initial est l'**ordre dans lequel les exercices ont été cochés** (chaque case affiche son numéro : 1, 2, 3…). Un écran « Ordre de la séance » permet ensuite de le modifier par **glisser-déposer** de la ligne entière, et de retirer un exercice (v2.1 : boutons ↑ / ↓ retirés à la demande de l'utilisateur). Cf. §10.
 
 ### Déroulé
 
@@ -124,7 +124,7 @@ Accueil Sport ──« Mes séances »──▶ Journal ──▶ Détail d'une 
 ## 7. Critères d'acceptation
 
 - [ ] **CA1** — Depuis l'accueil Sport, « Préparer ma séance » permet de cocher des exercices ; le compteur et les zones travaillées se mettent à jour en direct.
-- [ ] **CA2** — En cochant Leg extension, puis Chest press, puis Biceps curl, l'ordre proposé est 1. Leg extension, 2. Chest press, 3. Biceps curl ; je peux le modifier (glisser-déposer et ↑ / ↓) et retirer un exercice avant de lancer.
+- [ ] **CA2** — En cochant Leg extension, puis Chest press, puis Biceps curl, l'ordre proposé est 1. Leg extension, 2. Chest press, 3. Biceps curl ; je peux le modifier (glisser-déposer) et retirer un exercice avant de lancer.
 - [ ] **CA3** — L'écran de séance affiche « 1 / 3 », la performance de la dernière fois (« 25–30 kg · 4 × 10 · 40 reps »), les réglages (« siège 3, boudin 5 ») et l'exercice suivant.
 - [ ] **CA4** — Le bouton « Chronomètre » lance un compte à rebours de 1:00 pour un exercice jamais chronométré ; il peut être relancé autant de fois que voulu.
 - [ ] **CA5** — Je règle la récupération du chest press à 1:30 ; à la séance suivante, le chest press propose 1:30, et les autres exercices gardent leur propre durée.
@@ -163,7 +163,7 @@ Récapitulatif attendu : durée ≈ 50 min · 3 / 4 exercices faits · Chest pre
 
 ## 10. Questions tranchées (2026-12-20)
 
-1. **Choix de l'ordre** (R3) → ✅ ordre des coches comme ordre initial (numéros visibles), puis écran « Ordre de la séance » avec glisser-déposer et ↑ / ↓.
+1. **Choix de l'ordre** (R3) → ✅ ordre des coches comme ordre initial (numéros visibles), puis écran « Ordre de la séance » avec glisser-déposer de la ligne entière (↑ / ↓ retirés en v2.1).
 2. **Déclencheur d'historique** (R8) → ✅ tout changement de performance au sens de la spec 001 (charge, séries, répétitions, étapes cardio).
 3. **Suivi des séries** (R6) → ✅ non : simple bouton « Chronomètre ».
 4. **Alerte de fin de chrono** (R17) → ✅ quelques vibrations, sans son ; pas de maintien de l'écran allumé ni de notification système.

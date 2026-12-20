@@ -195,7 +195,7 @@ L'application s'ouvre ensuite en plein écran, comme une app native. Après un n
 
 ### Séance du jour
 1. Dans l'onglet Sport, touchez « 🏋️ Préparer ma séance » et cochez vos exercices **dans l'ordre** où vous voulez les faire : les zones travaillées s'affichent en bas
-2. « Suivant » : ajustez l'ordre (poignée ⠿ ou ↑ / ↓), puis « ▶ Lancer la séance »
+2. « Suivant » : ajustez l'ordre en maintenant une ligne puis en la faisant glisser, puis « ▶ Lancer la séance »
 3. Pour chaque exercice : la performance de la dernière fois et les réglages sont affichés. Modifiez la charge, les séries ou les répétitions si besoin ; elles sont enregistrées (avec une entrée d'historique) en passant à l'exercice suivant
 4. « ⏱ Chronomètre » lance le temps de récupération (1 min par défaut, réglable avec − / +, mémorisé pour chaque exercice). À la fin, le téléphone vibre
 5. Après le dernier exercice : récapitulatif, note facultative, puis « 💾 Enregistrer la séance ». Vos séances sont dans « 📅 Mes séances »

@@ -109,6 +109,18 @@
   padding: 0.9rem 0.5rem;
 }
 
+/* Bouton d'appel à l'action, bien visible sur le fond violet. */
+.btn-cta {
+  background: #e11d48;
+  color: white;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+}
+
+.btn-cta:hover {
+  background: #be123c;
+}
+
 .session-banner {
   display: flex;
   flex-wrap: wrap;

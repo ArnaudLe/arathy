@@ -1,4 +1,4 @@
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -18,7 +18,7 @@ import { SportService } from '../../../services/sport.service';
 /** Préparation de la séance (spec 002, R1–R3) : sélection, puis ordre, puis lancement. */
 @Component({
   selector: 'app-session-prepare',
-  imports: [CdkDropList, CdkDrag, CdkDragHandle],
+  imports: [CdkDropList, CdkDrag],
   templateUrl: './session-prepare.component.html',
   styleUrl: './session-prepare.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -62,6 +62,8 @@ export class SessionPrepareComponent {
   );
 
   readonly typeLabel = typeLabel;
+  /** Toute la ligne se déplace ; au doigt, un court appui la « saisit » pour ne pas gêner le défilement. */
+  readonly dragDelay = { touch: 200, mouse: 0 };
 
   position(id: string | undefined): number {
     return id ? this.selected().indexOf(id) + 1 : 0;
@@ -88,10 +90,6 @@ export class SessionPrepareComponent {
       this.step.set('order');
       window.scrollTo({ top: 0 });
     }
-  }
-
-  move(index: number, direction: -1 | 1): void {
-    this.selected.update(ids => moveItem(ids, index, index + direction));
   }
 
   drop(event: CdkDragDrop<Exercise[]>): void {

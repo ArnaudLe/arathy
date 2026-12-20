@@ -44,3 +44,6 @@ Thumbs.db
 # Environment
 .env
 .env.local
+
+# Réglages personnels de Claude Code
+.claude/settings.local.json
