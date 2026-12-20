@@ -23,6 +23,31 @@
   font-size: 0.75rem;
 }
 
+.badge-guidee {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.badge-libre {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-poids-du-corps {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-cardio {
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+.badge-zone {
+  background: var(--bg-gray);
+  color: var(--text-dark);
+}
+
 .load {
   font-size: 1.4rem;
   font-weight: 700;

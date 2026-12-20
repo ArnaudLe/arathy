@@ -131,15 +131,20 @@ export function loadAllowsDecimals(type: ExerciseType, perSide: boolean): boolea
   return type !== 'guidee' || perSide;
 }
 
-/** R6 : déplace une étape d'un cran ; renvoie un nouveau tableau. */
-export function moveStep<T>(steps: readonly T[], index: number, direction: -1 | 1): T[] {
-  const target = index + direction;
-  const result = [...steps];
-  if (index < 0 || index >= steps.length || target < 0 || target >= steps.length) {
+/** Déplace l'élément `from` à la position `to` ; renvoie un nouveau tableau (indices hors bornes : copie inchangée). */
+export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
+  const result = [...items];
+  if (from < 0 || from >= items.length || to < 0 || to >= items.length || from === to) {
     return result;
   }
-  [result[index], result[target]] = [result[target], result[index]];
+  const [moved] = result.splice(from, 1);
+  result.splice(to, 0, moved);
   return result;
+}
+
+/** R6 : déplace une étape d'un cran ; renvoie un nouveau tableau. */
+export function moveStep<T>(steps: readonly T[], index: number, direction: -1 | 1): T[] {
+  return moveItem(steps, index, index + direction);
 }
 
 function isMuscu(type: ExerciseType): boolean {
@@ -574,7 +579,7 @@ function optionalNumber(text: string): number | undefined {
   return parseDecimal(text) ?? undefined;
 }
 
-function withoutUndefined<T extends object>(value: T): T {
+export function withoutUndefined<T extends object>(value: T): T {
   return Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as T;
 }
 
@@ -671,6 +676,7 @@ export function toFirestoreExercise(exercise: Exercise): FirestoreExercise {
     settings: exercise.settings?.trim() || undefined,
     notes: exercise.notes?.trim() || undefined,
     catalogId: exercise.catalogId || undefined,
+    restSeconds: exercise.restSeconds,
     // L'historique garde ses performances passées telles quelles (même si le type a changé depuis).
     history: sortHistory(exercise.history).map(entry => ({
       date: entry.date,

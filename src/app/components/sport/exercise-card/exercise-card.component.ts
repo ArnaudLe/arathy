@@ -8,8 +8,16 @@ import {
   typeLabel,
   zoneLabel
 } from '../../../domain/sport-logic';
-import { Exercise, GroupBy } from '../../../models/sport.models';
+import { Exercise, ExerciseType, GroupBy } from '../../../models/sport.models';
 import { DateService } from '../../../services/date.service';
+
+/** Couleur du badge selon le type d'exercice. */
+const TYPE_BADGE_CLASS: Record<ExerciseType, string> = {
+  guidee: 'badge-guidee',
+  libre: 'badge-libre',
+  'poids-du-corps': 'badge-poids-du-corps',
+  cardio: 'badge-cardio'
+};
 
 const historyDateFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -39,6 +47,11 @@ export class ExerciseCardComponent {
     }
     return ex.primaryZone ? zoneLabel(ex.primaryZone) : null;
   });
+
+  /** Couleur du type en mode « par zone » ; badge neutre pour la zone en mode « par type ». */
+  readonly badgeClass = computed(() =>
+    this.groupBy() === 'zone' ? TYPE_BADGE_CLASS[this.exercise().type] : 'badge-zone'
+  );
 
   readonly load = computed(() => loadParts(this.exercise().performance));
   readonly setsReps = computed(() => formatSetsReps(this.exercise().performance));

@@ -9,17 +9,22 @@ import {
   collectionData,
   deleteDoc,
   doc,
-  setDoc
+  setDoc,
+  updateDoc
 } from '@angular/fire/firestore';
 import { FirebaseError } from 'firebase/app';
 import { Observable, catchError, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import {
   ExerciseData,
   applyPerformanceChange,
+  cleanPerformance,
+  isSamePerformance,
   removeHistoryEntry,
-  toFirestoreExercise
+  toFirestoreExercise,
+  withoutUndefined
 } from '../domain/sport-logic';
-import { Exercise } from '../models/sport.models';
+import { clampRest } from '../domain/session-logic';
+import { Exercise, ExercisePerformance } from '../models/sport.models';
 import { AuthService } from './auth.service';
 import { DateService } from './date.service';
 
@@ -93,10 +98,43 @@ export class SportService {
     const updated: Exercise = {
       ...data,
       history: applyPerformanceChange(current.history, current.performance, data.performance, this.today()),
+      // Champ hors formulaire, réglé pendant les séances (spec 002, D5) : à conserver.
+      restSeconds: current.restSeconds,
       createdAt: current.createdAt,
       updatedAt: new Date().toISOString()
     };
     await this.write(uid => setDoc(this.exerciseDoc(uid, id), toFirestoreExercise(updated)));
+  }
+
+  /**
+   * Séance du jour (spec 002, R8, plan D4) : nouvelle performance + historique du jour, par mise à jour
+   * partielle. Sans changement par rapport à `current`, rien n'est écrit.
+   * La promesse n'est résolue qu'à la confirmation du serveur : l'appelant ne l'attend pas pour naviguer.
+   */
+  async updatePerformance(current: Exercise, performance: ExercisePerformance): Promise<void> {
+    const id = this.requireId(current);
+    const next = cleanPerformance(current.type, performance);
+    if (isSamePerformance(current.performance, next)) {
+      return;
+    }
+    const history = applyPerformanceChange(current.history, current.performance, next, this.today());
+    await this.write(uid =>
+      updateDoc(this.exerciseDoc(uid, id), {
+        performance: next,
+        history: history.map(entry => ({ date: entry.date, performance: withoutUndefined(entry.performance) })),
+        updatedAt: new Date().toISOString()
+      })
+    );
+  }
+
+  /** Temps de récupération mémorisé (spec 002, R15) : pas d'entrée d'historique. */
+  async updateRestSeconds(exerciseId: string, seconds: number): Promise<void> {
+    await this.write(uid =>
+      updateDoc(this.exerciseDoc(uid, exerciseId), {
+        restSeconds: clampRest(seconds),
+        updatedAt: new Date().toISOString()
+      })
+    );
   }
 
   /** Supprime l'exercice et, avec lui, son historique embarqué (R9). */

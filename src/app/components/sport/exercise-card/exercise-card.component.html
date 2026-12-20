@@ -3,7 +3,7 @@
   <header class="card-head">
     <h4 class="name">{{ ex.name }}</h4>
     @if (badge(); as label) {
-      <span class="badge badge-primary">{{ label }}</span>
+      <span class="badge" [class]="badgeClass()">{{ label }}</span>
     }
   </header>
 

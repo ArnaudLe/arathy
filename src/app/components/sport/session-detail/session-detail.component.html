@@ -1,0 +1,30 @@
+<div class="detail">
+  <div class="card head">
+    <h2>📋 Séance</h2>
+    <button type="button" class="btn btn-secondary" (click)="back()">← Mes séances</button>
+  </div>
+
+  @if (actionError(); as message) {
+    <div class="alert alert-warning">⚠️ {{ message }}</div>
+  }
+
+  @if (state(); as current) {
+    @if (current.error) {
+      <div class="alert alert-warning">⚠️ {{ current.error }}</div>
+    } @else if (current.session; as session) {
+      <div class="card">
+        <app-session-summary [session]="session" />
+        @if (session.note) {
+          <p class="note">📝 {{ session.note }}</p>
+        }
+        <button type="button" class="btn btn-danger delete" [disabled]="deleting()" (click)="remove(session)">
+          🗑️ Supprimer la séance
+        </button>
+      </div>
+    } @else {
+      <div class="card"><p>Cette séance n’existe plus.</p></div>
+    }
+  } @else {
+    <p class="empty">Chargement…</p>
+  }
+</div>

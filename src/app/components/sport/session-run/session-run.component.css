@@ -1,0 +1,112 @@
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.position {
+  background: var(--primary-color);
+  color: white;
+  border-radius: 9999px;
+  padding: 0.2rem 0.8rem;
+  font-weight: 700;
+}
+
+.name {
+  margin-top: 0.75rem;
+  font-size: 1.6rem;
+}
+
+.type {
+  color: var(--text-light);
+  margin-bottom: 0.75rem;
+}
+
+.reference {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-gray);
+  border-radius: 10px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.ref-label {
+  color: var(--text-light);
+  font-size: 0.8rem;
+}
+
+.ref-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.info {
+  margin-bottom: 0.5rem;
+}
+
+.timer {
+  margin-top: 1rem;
+}
+
+.field-error {
+  color: var(--danger-color);
+  font-size: 0.85rem;
+  margin-top: 0.25rem;
+}
+
+.nav {
+  margin-top: 1rem;
+}
+
+.wide {
+  width: 100%;
+  padding: 1rem;
+  font-size: 1.1rem;
+}
+
+.next {
+  text-align: center;
+  color: var(--text-light);
+  margin: 0.5rem 0;
+}
+
+.secondary-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.actions {
+  margin-top: 1rem;
+}
+
+.link,
+.link-dark {
+  border: none;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+  font: inherit;
+}
+
+.link {
+  margin-left: auto;
+  color: inherit;
+}
+
+.link-dark {
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+
+.abandon {
+  display: block;
+  margin: 0.75rem auto 0;
+}
+
+.hint {
+  color: var(--text-light);
+  margin-top: 0.75rem;
+}

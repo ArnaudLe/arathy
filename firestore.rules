@@ -7,6 +7,9 @@
 // - stock-items, date-events : données partagées par la famille (tout compte connecté).
 // - users/{uid}/exercises    : données personnelles de l'onglet Sport (spec 001),
 //                              accessibles uniquement par leur propriétaire.
+// - users/{uid}/sessions     : journal des séances (spec 002), propriétaire uniquement ;
+//                              une séance enregistrée n'est jamais modifiée (création,
+//                              lecture et suppression seulement).
 // - Tout chemin non listé ci-dessous est refusé.
 
 rules_version = '2';
@@ -30,12 +33,20 @@ service cloud.firestore {
         allow read, delete: if isOwner();
         allow create, update: if isOwner() && isValidExercise(request.resource.data);
       }
+
+      match /sessions/{sessionId} {
+        allow read, delete: if isOwner();
+        allow create: if isOwner() && isValidSession(request.resource.data);
+        // Réécriture à l'identique seulement (rejeu d'un enregistrement dont la confirmation a été perdue).
+        allow update: if isOwner() && request.resource.data == resource.data;
+      }
     }
 
     // Validation de schéma minimale (champs autorisés, types de base, tailles maximales).
     function isValidExercise(d) {
       return d.keys().hasOnly(['name', 'type', 'primaryZone', 'secondaryZones', 'performance',
-                               'settings', 'notes', 'catalogId', 'history', 'createdAt', 'updatedAt'])
+                               'settings', 'notes', 'catalogId', 'restSeconds', 'history',
+                               'createdAt', 'updatedAt'])
         && d.keys().hasAll(['name', 'type', 'secondaryZones', 'performance', 'history'])
         && d.name is string && d.name.size() > 0 && d.name.size() <= 100
         && d.type in ['guidee', 'libre', 'poids-du-corps', 'cardio']
@@ -45,7 +56,18 @@ service cloud.firestore {
         && d.history is list && d.history.size() <= 1000
         && (!('settings' in d) || (d.settings is string && d.settings.size() <= 500))
         && (!('notes' in d) || (d.notes is string && d.notes.size() <= 2000))
-        && (!('catalogId' in d) || d.catalogId is string);
+        && (!('catalogId' in d) || d.catalogId is string)
+        && (!('restSeconds' in d)
+            || (d.restSeconds is int && d.restSeconds >= 15 && d.restSeconds <= 600));
+    }
+
+    function isValidSession(d) {
+      return d.keys().hasOnly(['startedAt', 'endedAt', 'durationSec', 'note', 'items', 'createdAt'])
+        && d.keys().hasAll(['startedAt', 'endedAt', 'durationSec', 'items', 'createdAt'])
+        && d.startedAt is string && d.endedAt is string && d.createdAt is string
+        && d.durationSec is int && d.durationSec >= 0
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 50
+        && (!('note' in d) || (d.note is string && d.note.size() <= 1000));
     }
   }
 }

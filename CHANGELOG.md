@@ -9,7 +9,25 @@ Toutes les modifications notables d'Arathy sont consignées dans ce fichier.
 
 ## [Non publié]
 
-_Rien pour l'instant._
+### Ajouté
+- **Séance du jour** ([spec 002](specs/002-seance-du-jour/spec.md)), depuis l'onglet Sport :
+  - **Préparer ma séance** : sélection des exercices dans l'ordre souhaité, avec les **zones musculaires travaillées** affichées en direct, puis réglage de l'ordre par **glisser-déposer** ou ↑ / ↓.
+  - **Déroulé guidé**, un exercice par écran : performance de la dernière fois, réglages, notes, exercice suivant ; charge, séries, répétitions ou étapes cardio modifiables sur place. Boutons « Précédent », « Passer » et « Terminer la séance ».
+  - La performance modifiée est **enregistrée à l'exercice suivant**, avec une entrée dans l'historique ; rien n'est écrit si elle est inchangée.
+  - **Chronomètre de récupération** : 1 min par défaut, réglable par pas de 15 s et **mémorisé pour chaque exercice** ; pause, +15 s ; **vibrations** à la fin (Android ; sur iPhone, alerte visuelle seulement), sans son.
+  - **Récapitulatif** en fin de séance (durée, exercices faits / passés, progressions ▲ / ▼, zones travaillées, note), à enregistrer ou non.
+  - **Reprise** de la séance après une mise en veille, un changement d'application ou un rechargement ; fonctionne avec un réseau faible (enregistrements rejoués automatiquement).
+- **Mes séances** : journal des séances enregistrées (20 plus récentes, puis « Afficher plus »), détail et suppression.
+
+### Sécurité
+- Règles Firestore : journal des séances `users/{uid}/sessions` **réservé à son propriétaire** (séances non modifiables), temps de récupération validé (15 s à 10 min). ⚠️ À publier manuellement dans la console Firebase.
+
+### Technique
+- Nouvelle dépendance `@angular/cdk` (glisser-déposer tactile), chargée uniquement sur l'écran de préparation.
+- 99 tests unitaires (logique de séance, store de la séance en cours, chronomètre, écran de séance).
+
+### Modifié
+- Sport : badges de type colorés (Guidée en bleu, Libre en orange, Poids du corps en vert, Cardio en rose) pour repérer d'un coup d'œil les alternatives.
 
 ## [20261220] - 2026-12-20
 

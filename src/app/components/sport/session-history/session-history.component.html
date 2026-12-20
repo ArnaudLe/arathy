@@ -1,0 +1,38 @@
+<div class="history">
+  <div class="card head">
+    <h2>📅 Mes séances</h2>
+    <button type="button" class="btn btn-secondary" (click)="back()">← Sport</button>
+  </div>
+
+  @if (error(); as message) {
+    <div class="alert alert-warning">⚠️ {{ message }}</div>
+  }
+
+  @if (loading()) {
+    <p class="empty">Chargement…</p>
+  } @else if (rows().length === 0 && !error()) {
+    <div class="card">
+      <p>Aucune séance enregistrée pour l’instant.</p>
+      <p class="hint">Lance ta première séance depuis l’onglet Sport avec « Préparer ma séance ».</p>
+    </div>
+  }
+
+  <div class="list">
+    @for (row of rows(); track row.id) {
+      <button type="button" class="row" (click)="open(row.id)">
+        <span class="row-head">
+          <span class="date">{{ row.date }}</span>
+          <span class="duration">{{ row.duration }}</span>
+        </span>
+        <span class="meta">{{ row.count }}</span>
+        @if (row.zones) {
+          <span class="zones">{{ row.zones }}</span>
+        }
+      </button>
+    }
+  </div>
+
+  @if (hasMore()) {
+    <button type="button" class="btn btn-secondary more" (click)="showMore()">Afficher plus</button>
+  }
+</div>

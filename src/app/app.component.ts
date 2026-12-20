@@ -22,6 +22,8 @@ export class AppComponent {
   readonly loading = computed(() => this.user() === undefined);
   readonly isAuthenticated = computed(() => Boolean(this.user()));
   readonly currentRoute = signal('');
+  /** L'onglet Sport reste actif sur ses sous-pages (séance, journal). */
+  readonly sportActive = computed(() => this.currentRoute().startsWith('/sport'));
   readonly menuOpen = signal(false);
   readonly appVersion = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev';
 

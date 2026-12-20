@@ -27,7 +27,9 @@ Application Angular avec Firebase pour gérer votre stock domestique et suivre v
 - Regroupement par zone musculaire ou par type, filtres et recherche
 - Catalogue d'exercices types pour pré-remplir la saisie
 - Historique daté de la progression
-- **Données personnelles** : chaque compte ne voit que ses propres exercices
+- **Séance du jour** : choix et ordre des exercices, déroulé guidé exercice par exercice, chronomètre de récupération mémorisé par exercice, récapitulatif
+- **Journal des séances** (« Mes séances »)
+- **Données personnelles** : chaque compte ne voit que ses propres exercices et séances
 
 ## 🚀 Installation et Configuration
 
@@ -71,6 +73,7 @@ Les règles de sécurité Firestore sont versionnées dans le fichier [`firestor
 Ces règles :
 - réservent le stock (`stock-items`) et les dates (`date-events`) aux utilisateurs connectés (données partagées par la famille) ;
 - rendent les exercices de l'onglet Sport (`users/{uid}/exercises`) **personnels** : chaque compte ne peut lire et modifier que les siens, avec une validation minimale du contenu ;
+- rendent le journal des séances (`users/{uid}/sessions`) **personnel** ; une séance enregistrée ne peut plus être modifiée, seulement supprimée ;
 - refusent tout autre accès.
 
 ⚠️ À chaque modification de `firestore.rules`, pensez à republier les règles dans la console.
@@ -190,6 +193,17 @@ L'application s'ouvre ensuite en plein écran, comme une app native. Après un n
 3. Mettez à jour la charge quand vous progressez : l'ancienne valeur est conservée dans « 📈 Historique » (une entrée par jour)
 4. Basculez entre « Par zone » et « Par type » pour varier machines guidées et poids libres
 
+### Séance du jour
+1. Dans l'onglet Sport, touchez « 🏋️ Préparer ma séance » et cochez vos exercices **dans l'ordre** où vous voulez les faire : les zones travaillées s'affichent en bas
+2. « Suivant » : ajustez l'ordre (poignée ⠿ ou ↑ / ↓), puis « ▶ Lancer la séance »
+3. Pour chaque exercice : la performance de la dernière fois et les réglages sont affichés. Modifiez la charge, les séries ou les répétitions si besoin ; elles sont enregistrées (avec une entrée d'historique) en passant à l'exercice suivant
+4. « ⏱ Chronomètre » lance le temps de récupération (1 min par défaut, réglable avec − / +, mémorisé pour chaque exercice). À la fin, le téléphone vibre
+5. Après le dernier exercice : récapitulatif, note facultative, puis « 💾 Enregistrer la séance ». Vos séances sont dans « 📅 Mes séances »
+
+Bon à savoir :
+- La séance en cours est gardée sur le téléphone : vous la retrouvez après une mise en veille ou un rechargement (bandeau « Reprendre » dans l'onglet Sport).
+- Les **vibrations** fonctionnent sur Android quand l'application est à l'écran. Elles sont impossibles sur iPhone (limite de Safari) et quand l'écran est verrouillé : le chronomètre affiche alors simplement « C'est reparti ! » au retour.
+
 ## 🎨 Technologies utilisées
 
 - **Angular 22** (Framework frontend, Signals & `@angular/build`)
@@ -270,18 +284,22 @@ arathy/
 │   │   │   ├── login/           # Composant connexion Firebase Auth
 │   │   │   ├── stock/           # Composant gestion stock
 │   │   │   ├── date-calculator/ # Composant calcul dates
-│   │   │   └── sport/           # Onglet Sport (page, carte d'exercice, formulaire)
-│   │   ├── domain/              # Logique métier pure (Sport) et catalogue d'exercices
+│   │   │   └── sport/           # Onglet Sport (catalogue, séance du jour, chronomètre, journal)
+│   │   ├── domain/              # Logique métier pure (Sport, séance) et catalogue d'exercices
 │   │   ├── guards/
-│   │   │   └── auth.guard.ts    # Protection des routes authentifiées
+│   │   │   ├── auth.guard.ts    # Protection des routes authentifiées
+│   │   │   └── active-session.guard.ts # Accès aux écrans de séance
 │   │   ├── services/
 │   │   │   ├── auth.service.ts  # Service Firebase Auth
 │   │   │   ├── stock.service.ts # Service Firebase stock
 │   │   │   ├── date.service.ts  # Service Firebase dates + calculs
-│   │   │   └── sport.service.ts # Service Firebase exercices (par utilisateur)
+│   │   │   ├── sport.service.ts # Service Firebase exercices (par utilisateur)
+│   │   │   ├── session.service.ts # Service Firebase journal des séances
+│   │   │   └── active-session.store.ts # Séance en cours (sauvegardée sur l'appareil)
 │   │   ├── models/
 │   │   │   ├── models.ts        # Interfaces TypeScript
-│   │   │   └── sport.models.ts  # Types et constantes de l'onglet Sport
+│   │   │   ├── sport.models.ts  # Types et constantes de l'onglet Sport
+│   │   │   └── session.models.ts # Types de la séance du jour et du journal
 │   │   ├── app.component.ts     # Composant principal
 │   │   └── app.routes.ts        # Routes de l'app
 │   ├── environments/

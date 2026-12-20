@@ -1,0 +1,45 @@
+<div class="rest-timer" [class.finished]="status() === 'finished'">
+  <div class="rest-setting">
+    <span class="rest-label">Récupération</span>
+    <div class="stepper">
+      <button
+        type="button"
+        class="round"
+        aria-label="Diminuer le temps de récupération de 15 secondes"
+        [disabled]="timer().durationSec <= minRest"
+        (click)="restChanged.emit(-1)">−</button>
+      <span class="rest-value">{{ duration() }}</span>
+      <button
+        type="button"
+        class="round"
+        aria-label="Augmenter le temps de récupération de 15 secondes"
+        [disabled]="timer().durationSec >= maxRest"
+        (click)="restChanged.emit(1)">+</button>
+    </div>
+  </div>
+
+  @switch (status()) {
+    @case ('idle') {
+      <button type="button" class="btn btn-primary big" (click)="started.emit()">⏱ Chronomètre</button>
+    }
+    @case ('finished') {
+      <p class="done" role="alert">💪 C’est reparti !</p>
+      <div class="controls">
+        <button type="button" class="btn btn-primary" (click)="started.emit()">⏱ Relancer</button>
+        <button type="button" class="btn btn-secondary" (click)="stopped.emit()">OK</button>
+      </div>
+    }
+    @default {
+      <p class="countdown" [class.paused]="status() === 'paused'" aria-live="polite">{{ remaining() }}</p>
+      <div class="controls">
+        @if (status() === 'running') {
+          <button type="button" class="btn btn-secondary" (click)="paused.emit()">⏸ Pause</button>
+        } @else {
+          <button type="button" class="btn btn-secondary" (click)="resumed.emit()">▶ Reprendre</button>
+        }
+        <button type="button" class="btn btn-secondary" (click)="extended.emit()">+15 s</button>
+        <button type="button" class="btn btn-secondary" aria-label="Arrêter le chronomètre" (click)="stopped.emit()">✕</button>
+      </div>
+    }
+  }
+</div>

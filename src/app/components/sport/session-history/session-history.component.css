@@ -1,0 +1,63 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 100%;
+  text-align: left;
+  background: white;
+  border: none;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font: inherit;
+}
+
+.row-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.date {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.duration {
+  color: var(--primary-color);
+  font-weight: 700;
+}
+
+.meta,
+.zones {
+  color: var(--text-light);
+  font-size: 0.9rem;
+}
+
+.more {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.empty {
+  color: white;
+  text-align: center;
+}
+
+.hint {
+  color: var(--text-light);
+  margin-top: 0.5rem;
+}
