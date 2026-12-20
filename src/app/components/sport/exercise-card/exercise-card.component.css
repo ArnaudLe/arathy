@@ -1,0 +1,142 @@
+.exercise-card {
+  padding: 1rem 1.25rem;
+  margin-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.name {
+  font-size: 1.1rem;
+  color: var(--text-dark);
+}
+
+.badge {
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+
+.load {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--primary-color);
+}
+
+.bar-badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background: #fef3c7;
+  color: #92400e;
+  vertical-align: middle;
+}
+
+.total {
+  font-weight: 600;
+  color: var(--text-dark);
+}
+
+.detail,
+.steps {
+  color: var(--text-dark);
+  font-size: 0.95rem;
+}
+
+.steps {
+  padding-left: 1.25rem;
+}
+
+.zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.zone {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background: var(--bg-gray);
+  color: var(--text-light);
+}
+
+.link {
+  align-self: flex-start;
+  border: none;
+  background: none;
+  color: var(--text-light);
+  cursor: pointer;
+  padding: 0;
+}
+
+.notes {
+  white-space: pre-line;
+  font-size: 0.9rem;
+  color: var(--text-light);
+}
+
+.actions {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.5rem;
+}
+
+.action {
+  border: none;
+  background: none;
+  padding: 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text-dark);
+}
+
+.action:hover {
+  background: var(--bg-gray);
+}
+
+.action.danger {
+  margin-left: auto;
+}
+
+.history {
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--bg-gray);
+}
+
+.history-date {
+  white-space: nowrap;
+  color: var(--text-light);
+  min-width: 6.5rem;
+}
+
+.history-perf {
+  flex: 1;
+}
+
+.history li .action.danger {
+  margin-left: 0;
+}
+
+.history-empty {
+  color: var(--text-light);
+}

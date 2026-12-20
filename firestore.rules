@@ -1,0 +1,51 @@
+// Règles de sécurité Cloud Firestore — Arathy
+//
+// ⚠️ Ce fichier est la source de vérité, mais il n'est PAS déployé automatiquement.
+// Après toute modification : console Firebase → Firestore Database → Règles →
+// coller l'intégralité de ce fichier → « Publier ».
+//
+// - stock-items, date-events : données partagées par la famille (tout compte connecté).
+// - users/{uid}/exercises    : données personnelles de l'onglet Sport (spec 001),
+//                              accessibles uniquement par leur propriétaire.
+// - Tout chemin non listé ci-dessous est refusé.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /stock-items/{itemId} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /date-events/{eventId} {
+      allow read, write: if request.auth != null;
+    }
+
+    match /users/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      match /exercises/{exerciseId} {
+        allow read, delete: if isOwner();
+        allow create, update: if isOwner() && isValidExercise(request.resource.data);
+      }
+    }
+
+    // Validation de schéma minimale (champs autorisés, types de base, tailles maximales).
+    function isValidExercise(d) {
+      return d.keys().hasOnly(['name', 'type', 'primaryZone', 'secondaryZones', 'performance',
+                               'settings', 'notes', 'catalogId', 'history', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'type', 'secondaryZones', 'performance', 'history'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.type in ['guidee', 'libre', 'poids-du-corps', 'cardio']
+        && (!('primaryZone' in d) || d.primaryZone is string)
+        && d.secondaryZones is list && d.secondaryZones.size() <= 13
+        && d.performance is map
+        && d.history is list && d.history.size() <= 1000
+        && (!('settings' in d) || (d.settings is string && d.settings.size() <= 500))
+        && (!('notes' in d) || (d.notes is string && d.notes.size() <= 2000))
+        && (!('catalogId' in d) || d.catalogId is string);
+    }
+  }
+}

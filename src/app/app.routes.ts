@@ -21,6 +21,12 @@ export const routes: Routes = [
       ),
     canActivate: [authGuard]
   },
+  {
+    path: 'sport',
+    loadComponent: () =>
+      import('./components/sport/sport.component').then(m => m.SportComponent),
+    canActivate: [authGuard]
+  },
   { path: '', redirectTo: '/stock', pathMatch: 'full' },
   { path: '**', redirectTo: '/stock' }
 ];

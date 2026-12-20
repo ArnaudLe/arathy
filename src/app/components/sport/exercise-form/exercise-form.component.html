@@ -1,0 +1,215 @@
+<div class="card form-card">
+  <h3 class="form-title">{{ exercise() ? '✏️ Modifier l’exercice' : '➕ Nouvel exercice' }}</h3>
+
+  <form (submit)="onSubmit($event)" novalidate>
+    <!-- Nom + suggestions du catalogue -->
+    <div class="field name-field">
+      <label class="label" for="exercise-name">Nom</label>
+      <input
+        #nameInput
+        id="exercise-name"
+        type="text"
+        class="input"
+        autocomplete="off"
+        placeholder="Ex. : Chest press, curl, tapis…"
+        [formField]="exerciseForm.name"
+        (focus)="onNameFocus(true)"
+        (blur)="onNameFocus(false)">
+      @if (suggestions().length > 0) {
+        <ul class="suggestions" role="listbox" aria-label="Exercices types">
+          @for (entry of suggestions(); track entry.id) {
+            <li>
+              <button
+                type="button"
+                class="suggestion"
+                (pointerdown)="$event.preventDefault()"
+                (click)="pickSuggestion(entry)">
+                {{ entry.name }}
+              </button>
+            </li>
+          }
+        </ul>
+      }
+      @for (error of errorsOf(exerciseForm.name); track error) {
+        <p class="field-error">{{ error }}</p>
+      }
+    </div>
+
+    <div class="grid grid-cols-2 row">
+      <div class="field">
+        <label class="label" for="exercise-type">Type</label>
+        <select
+          #typeSelect
+          id="exercise-type"
+          class="input"
+          (change)="setType(typeSelect.value)">
+          @for (type of types; track type.value) {
+            <option [value]="type.value" [selected]="type.value === model().type">{{ type.label }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="field">
+        <label class="label" for="exercise-zone">
+          Zone principale @if (isCardio()) { <span class="hint">(facultative)</span> }
+        </label>
+        <select
+          #zoneSelect
+          id="exercise-zone"
+          class="input"
+          (change)="setPrimaryZone(zoneSelect.value)"
+          (blur)="exerciseForm.primaryZone().markAsTouched()">
+          <option value="" [selected]="!model().primaryZone">— Choisir —</option>
+          @for (region of regions; track region.value) {
+            <optgroup [label]="region.label">
+              @for (zone of region.zones; track zone.value) {
+                <option [value]="zone.value" [selected]="zone.value === model().primaryZone">{{ zone.label }}</option>
+              }
+            </optgroup>
+          }
+        </select>
+        @for (error of errorsOf(exerciseForm.primaryZone); track error) {
+          <p class="field-error">{{ error }}</p>
+        }
+      </div>
+    </div>
+
+    <fieldset class="field zones">
+      <legend class="label">Zones secondaires <span class="hint">(facultatives)</span></legend>
+      <div class="zone-list">
+        @for (region of regions; track region.value) {
+          @for (zone of region.zones; track zone.value) {
+            @if (zone.value !== model().primaryZone) {
+              <label class="chip" [class.chip-on]="model().secondaryZones.includes(zone.value)">
+                <input
+                  #zoneCheckbox
+                  type="checkbox"
+                  [checked]="model().secondaryZones.includes(zone.value)"
+                  (change)="toggleSecondaryZone(zone.value, zoneCheckbox.checked)">
+                {{ zone.label }}
+              </label>
+            }
+          }
+        }
+      </div>
+      @for (error of errorsOf(exerciseForm.secondaryZones); track error) {
+        <p class="field-error">{{ error }}</p>
+      }
+    </fieldset>
+
+    @if (isCardio()) {
+      <!-- Étapes cardio -->
+      <fieldset class="field">
+        <legend class="label">Étapes</legend>
+        @for (step of model().cardioSteps; track $index; let i = $index, first = $first, last = $last) {
+          @let stepField = exerciseForm.cardioSteps[i];
+          <div class="step">
+            <span class="step-num">{{ i + 1 }}</span>
+            <label class="step-input">
+              <input type="text" inputmode="numeric" class="input" placeholder="ex. 10" [formField]="stepField.durationMin">
+              <span>min</span>
+            </label>
+            <label class="step-input">
+              <input type="text" inputmode="decimal" class="input" placeholder="ex. 5" [formField]="stepField.speedKmh">
+              <span>km/h</span>
+            </label>
+            <label class="step-input">
+              <input type="text" inputmode="decimal" class="input" placeholder="ex. 0" [formField]="stepField.inclinePct">
+              <span>%</span>
+            </label>
+            <div class="step-actions">
+              <button type="button" class="icon-btn" aria-label="Monter l’étape" [disabled]="first" (click)="moveStep(i, -1)">↑</button>
+              <button type="button" class="icon-btn" aria-label="Descendre l’étape" [disabled]="last" (click)="moveStep(i, 1)">↓</button>
+              <button type="button" class="icon-btn" aria-label="Supprimer l’étape" (click)="removeStep(i)">✕</button>
+            </div>
+          </div>
+          @for (field of [stepField.durationMin, stepField.speedKmh, stepField.inclinePct]; track $index) {
+            @for (error of errorsOf(field); track error) {
+              <p class="field-error">{{ error }}</p>
+            }
+          }
+        }
+        @for (error of errorsOf(exerciseForm.cardioSteps); track error) {
+          <p class="field-error">{{ error }}</p>
+        }
+        <div class="step-footer">
+          <button type="button" class="btn btn-secondary btn-small" (click)="addStep()">➕ Ajouter une étape</button>
+          @if (cardioSummary(); as summary) {
+            <span class="summary">Total : {{ summary }}</span>
+          }
+        </div>
+      </fieldset>
+    } @else {
+      <!-- Charge -->
+      <div class="grid grid-cols-2 row">
+        <div class="field">
+          <label class="label" for="load-min">
+            Charge (kg) @if (!loadRequired()) { <span class="hint">(lest, facultatif)</span> }
+          </label>
+          <input id="load-min" type="text" class="input" [attr.inputmode]="loadInputMode()" placeholder="ex. 30" [formField]="exerciseForm.loadMin">
+          @for (error of errorsOf(exerciseForm.loadMin); track error) {
+            <p class="field-error">{{ error }}</p>
+          }
+        </div>
+        <div class="field">
+          <label class="label" for="load-max">Charge max (kg) <span class="hint">(fourchette, facultatif)</span></label>
+          <input id="load-max" type="text" class="input" [attr.inputmode]="loadInputMode()" placeholder="ex. 35" [formField]="exerciseForm.loadMax">
+          @for (error of errorsOf(exerciseForm.loadMax); track error) {
+            <p class="field-error">{{ error }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 row">
+        <label class="check">
+          <input
+            #perSideCheckbox
+            type="checkbox"
+            [checked]="perSideChecked()"
+            [disabled]="hasBar()"
+            (change)="setPerSide(perSideCheckbox.checked)">
+          Charge par côté (× 2)
+        </label>
+        @if (model().type === 'libre') {
+          <div class="field">
+            <label class="label" for="bar-weight">Poids de la barre (kg) <span class="hint">(facultatif)</span></label>
+            <input id="bar-weight" type="text" inputmode="decimal" class="input" placeholder="ex. 20" [formField]="exerciseForm.barWeight">
+            @for (error of errorsOf(exerciseForm.barWeight); track error) {
+              <p class="field-error">{{ error }}</p>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Séries × répétitions -->
+      <div class="field">
+        <span class="label">Séries × répétitions <span class="hint">(facultatif)</span></span>
+        <div class="sets-reps">
+          <input type="text" inputmode="numeric" class="input" placeholder="ex. 4" aria-label="Nombre de séries" [formField]="exerciseForm.sets">
+          <span>×</span>
+          <input type="text" inputmode="numeric" class="input" placeholder="ex. 10" aria-label="Répétitions par série" [formField]="exerciseForm.reps">
+        </div>
+        @for (error of [...errorsOf(exerciseForm.sets), ...errorsOf(exerciseForm.reps)]; track error) {
+          <p class="field-error">{{ error }}</p>
+        }
+      </div>
+
+      <div class="field">
+        <label class="label" for="settings">Réglages <span class="hint">(facultatif)</span></label>
+        <input id="settings" type="text" class="input" placeholder="position siège, position boudin, …" [formField]="exerciseForm.settings">
+      </div>
+    }
+
+    <div class="field">
+      <label class="label" for="notes">Notes <span class="hint">(facultatif)</span></label>
+      <textarea id="notes" class="input" rows="2" [formField]="exerciseForm.notes"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="cancelled.emit()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Enregistrement…' : '💾 Enregistrer' }}
+      </button>
+    </div>
+  </form>
+</div>

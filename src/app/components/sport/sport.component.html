@@ -1,0 +1,91 @@
+<div class="sport-container">
+  <div class="card toolbar">
+    <div class="toolbar-head">
+      <h2 class="section-title">💪 Sport</h2>
+      <button type="button" class="btn btn-primary" (click)="openNew()">➕ Exercice</button>
+    </div>
+
+    <div class="filters">
+      <input
+        #searchInput
+        type="search"
+        class="input search"
+        placeholder="🔍 Rechercher un exercice…"
+        aria-label="Rechercher un exercice"
+        [value]="search()"
+        (input)="search.set(searchInput.value)">
+
+      <select #typeSelect class="input" aria-label="Filtrer par type" (change)="setFilterType(typeSelect.value)">
+        <option value="all" [selected]="filterType() === 'all'">Tous types</option>
+        @for (type of types; track type.value) {
+          <option [value]="type.value" [selected]="filterType() === type.value">{{ type.label }}</option>
+        }
+      </select>
+
+      <select #zoneSelect class="input" aria-label="Filtrer par zone" (change)="setFilterZone(zoneSelect.value)">
+        <option value="all" [selected]="filterZone() === 'all'">Toutes zones</option>
+        @for (region of regions; track region.value) {
+          <optgroup [label]="region.label">
+            @for (zone of region.zones; track zone.value) {
+              <option [value]="zone.value" [selected]="filterZone() === zone.value">{{ zone.label }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+
+      <div class="segmented" role="group" aria-label="Grouper les exercices">
+        <button type="button" [class.active]="groupBy() === 'zone'" [attr.aria-pressed]="groupBy() === 'zone'" (click)="setGroupBy('zone')">
+          Par zone
+        </button>
+        <button type="button" [class.active]="groupBy() === 'type'" [attr.aria-pressed]="groupBy() === 'type'" (click)="setGroupBy('type')">
+          Par type
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (loadError(); as error) {
+    <div class="alert alert-warning">⚠️ {{ error }}</div>
+  }
+  @if (actionError(); as error) {
+    <div class="alert alert-warning">⚠️ {{ error }}</div>
+  }
+
+  @if (editing() !== null) {
+    <app-exercise-form
+      [exercise]="editedExercise()"
+      [saving]="saving()"
+      (saved)="save($event)"
+      (cancelled)="closeForm()" />
+  }
+
+  @if (loading()) {
+    <p class="empty">Chargement…</p>
+  } @else if (total() === 0 && !loadError()) {
+    <div class="card empty-card">
+      <p>Aucun exercice pour l’instant.</p>
+      <p class="hint">Ajoutez votre premier exercice : tapez son nom et choisissez parmi les exercices types proposés.</p>
+    </div>
+  } @else if (groups().length === 0 && hasFilters()) {
+    <p class="empty">
+      Aucun exercice ne correspond aux filtres.
+      <button type="button" class="link" (click)="resetFilters()">Réinitialiser</button>
+    </p>
+  }
+
+  @for (group of groups(); track group.key) {
+    <section class="group">
+      <h3 class="group-title">{{ group.label }} <span class="count">{{ group.exercises.length }}</span></h3>
+      <div class="cards">
+        @for (exercise of group.exercises; track exercise.id) {
+          <app-exercise-card
+            [exercise]="exercise"
+            [groupBy]="groupBy()"
+            (edit)="openEdit($event)"
+            (remove)="remove($event)"
+            (removeHistory)="removeHistory($event)" />
+        }
+      </div>
+    </section>
+  }
+</div>
